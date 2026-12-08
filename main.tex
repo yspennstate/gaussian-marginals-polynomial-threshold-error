@@ -1,0 +1,888 @@
+\documentclass[11pt]{amsart}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{microtype}
+\usepackage{hyperref}
+\usepackage{xurl}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Pb}{\mathbb{P}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\bPhi}{\overline{\Phi}}
+\newcommand{\erf}{\operatorname{erf}}
+\newcommand{\TV}{\mathrm{TV}}
+
+\title[Exact Gaussian marginals and polynomial thresholds]{Exact Gaussian marginals and the worst error of polynomial thresholds}
+
+\author{Yitzchak Shmalo}
+\address{Einstein Institute of Mathematics and the Rachel and Selim Benin School of Computer Science and Engineering, The Hebrew University of Jerusalem, Jerusalem, Israel. Work done while in research partnership with Axia (BRAG Research Partnership).}
+\email{yitzchak.shmalo@mail.huji.ac.il}
+
+\begin{document}
+
+\begin{abstract}
+Let $E_k(d)$ be the largest possible difference between $\Pb(p(X)\ge0)$ and $\Pb(p(G)\ge0)$, over all dimensions, all real polynomials $p$ of degree at most $d$ and all random vectors $X$ any $k$ of whose coordinates are independent standard normals; $G$ is a standard Gaussian vector. The least $k$ with $E_k(d)\le\varepsilon$ is the quantity $k(d,\varepsilon)$ of a problem in O'Donnell's list of open problems in the analysis of Boolean functions. We show that $E_k(d)$ equals the same supremum over laws that only match the Gaussian moments through degree $k$, and deduce that $E_{2s}(d)=E_{2s+1}(d)$. We prove that $E_k(d)=1$ exactly when $k<2d$, with $e^{-2d}/5\le1-E_{2d}(d)\le2\exp(-\pi^2\lfloor d/2\rfloor^2/(8d+4))$, and that $\liminf\varepsilon^2k(d,\varepsilon)/d^2\ge\pi/4$ as $\varepsilon\to0$, uniformly in the degree. For thresholds of a single linear form the worst error tends to $\erf(\pi a/4)$ when $d/\sqrt k\to a$, so the constant $\pi/4$ is sharp for that class; for affine halfspaces we give the exact worst error at every level as a one-variable supremum, and for centered halfspaces the closed form $4^s/(2(2s+1)\binom{2s}{s})$ with $s=\lfloor k/4\rfloor$. Further exact values concern quartic tests, projected Euclidean balls (the worst error at four- and five-wise independence is $2\Phi(1)-1$ over all ranks and radii), shrinking balls, neighborhoods of regular simplices (the squares-of-quadratics bound is sharp for a set of vertex counts of density $1-1/\sqrt2$, and the five-vertex value is an explicit algebraic number $0.39495\ldots$), and products: $k(ab,\varepsilon)\ge a\,k(b,\varepsilon)$. For the cube $\{\pm1\}^m$ at eight- and nine-wise independence the sharp concentration bound $6/(m+6)$ is attained exactly for $m\ge19$. Several values rest on interval-arithmetic certificates, which are supplied.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+A random vector $X=(X_1,\dots,X_n)$ is \emph{$k$-wise Gaussian} if every set of at most $k$ distinct coordinates of $X$ consists of independent standard normal variables. For a degree bound $d\ge1$ put
+\[
+ E_k(d)=\sup\bigl|\Pb(p(X)\ge0)-\Pb(p(G)\ge0)\bigr|,
+\]
+the supremum taken over all $n\ge1$, all real polynomials $p$ on $\R^n$ of total degree at most $d$ and all $k$-wise Gaussian $X$ in $\R^n$; here and below $G$ is a standard Gaussian vector of the same dimension. Let $k(d,\varepsilon)=\min\{k:E_k(d)\le\varepsilon\}$ for $0<\varepsilon<1$. O'Donnell's list of open problems~\cite[pp.~9--10, ``$k$-wise Independence for PTFs'']{ODo12} asks for $k(d,\varepsilon)$; the problem goes back to Diakonikolas, Gopalan, Jaiswal, Servedio and Viola~\cite{DGJSV10}, who showed that $k=O(\varepsilon^{-2}\log^2(1/\varepsilon))$ suffices for halfspaces over uniform $\pm1$ bits; for Gaussian coordinates and $d=1$ the bound $k=O(\varepsilon^{-2})$ is recorded in~\cite{ODo12} and credited by Kane~\cite[Table~1.1]{Kan12} to~\cite{DKN10}. Diakonikolas, Kane and Nelson~\cite{DKN10} showed that $O(\varepsilon^{-8})$ suffices for $d=2$, and Kane~\cite[Theorem~1]{Kan11} that $k=O_d(\varepsilon^{-2^{O(d)}})$ suffices for every $d$ (his statement bounds $|\E\operatorname{sgn}p(X)-\E\operatorname{sgn}p(G)|$ by $O(\varepsilon)$). The list records that $\Omega(d^2/\varepsilon^2)$ is necessary, citing Kane~\cite{Kan11b}; Kane~\cite[Section~1.1]{Kan12} remarks that $k$-wise independent Gaussian families defeating degree-$d$ thresholds for $k=\Omega(d^2\varepsilon^{-2})$ are not hard to exhibit, and in the conclusion of~\cite[Section~10]{Kan11} he suspects that $k=O(d^2\varepsilon^{-2})$ is the truth, with $\prod_{i\le d}\sum_{j\le k}x_{ij}$ as the likely hard case. Related work builds pseudorandom generators for Gaussian polynomial thresholds from sums of moment-matching or limited-independence vectors~\cite{Kan11b,Kan12,Kan17,KM22,OSTK21,YZ25}, and Klivans and Meka~\cite{KM13} use the classical moment problem to build moment-matching polynomials. Diakonikolas and Kane~\cite[Proposition~3.6]{DK26} construct normalized sums of $k$-wise independent Gaussians that match $k$ Gaussian moments and have prescribed fine structure, a phenomenon related to Lemma~\ref{lem:realize}. The value of $k(d,\varepsilon)$ is open for every $d\ge2$ and remains open here.
+
+\subsection*{Results}
+The first observation (Section~\ref{sec:reduction}) is that the coordinate condition can be traded for a moment condition. Call a probability law $\mu$ on $\R^n$ a \emph{$k$-moment law} if $\int|x|^k\,d\mu<\infty$ and $\int x^\alpha\,d\mu=\int x^\alpha\,d\gamma_n$ for every multi-index with $|\alpha|\le k$, where $\gamma_n$ is the standard Gaussian law. Every $k$-wise Gaussian vector has a $k$-moment law. Conversely (Lemma~\ref{lem:realize}), every $k$-moment law is a weak limit of $N^{-1/2}\sum_{i\le N}X_i$, where the rows $X_i\in\R^n$ form a $k$-wise Gaussian array. Hence $E_k(d)$ equals the analogous supremum $M_k(d)$ over $k$-moment laws (Theorem~\ref{thm:EM}), and adding a rare random sign gives $E_{2s}(d)=E_{2s+1}(d)$ (Theorem~\ref{thm:parity}). Thus an odd level $k\ge3$ is never the least sufficient level.
+
+With this reduction the classical theory of the moment problem applies. For one linear form the extremal laws are Gauss--Hermite and Radau-type quadratures. We obtain:
+\begin{itemize}
+\item the exact worst error $4^s/(2(2s+1)\binom{2s}{s})\sim\sqrt\pi/(2\sqrt k)$, $s=\lfloor k/4\rfloor$, for halfspaces through the origin (Theorem~\ref{thm:centered}), and for all affine halfspaces a formula for $E_{2m}(1)=E_{2m+1}(1)$ as a supremum over one real variable, with certified enclosures (Theorem~\ref{thm:affine}, Remark~\ref{rem:affine});
+\item $\sup_a\lim_{h\to0}\sup\Pb(|L^2-a^2|\le h)=(3+\sqrt6)/6$ for unit linear forms $L$ at $6\le k\le9$, so $E_9(4)\ge(3+\sqrt6)/6$ (Proposition~\ref{prop:quartic});
+\item $E_k(d)=1$ if and only if $k<2d$, and $e^{-2d}/5\le1-E_{2d}(d)\le2\exp(-\pi^2\lfloor d/2\rfloor^2/(8d+4))$, so $k(d,\varepsilon)=2d$ for $1-e^{-2d}/5\le\varepsilon<1$ (Theorem~\ref{thm:threshold});
+\item $\liminf_{\varepsilon\to0}\varepsilon^2k(d,\varepsilon)/d^2\ge\pi/4$ along any choice of degrees, and $\liminf_{d\to\infty}k(d,\varepsilon)/d^2\ge\pi^2/(8\Phi^{-1}((1+\varepsilon)/2)^2)$ at fixed $\varepsilon$ (Theorem~\ref{thm:lower});
+\item for tests $f(L(x))\ge0$ with $L$ a unit linear form and $\deg f\le d$, the worst error tends to $\erf(\pi a/4)$ when $k\to\infty$ and $d/\sqrt k\to a\in[0,\infty]$, and is asymptotic to $\sqrt\pi\,d/(2\sqrt k)$ when $d=o(\sqrt k)$ (Theorem~\ref{thm:oneform}); so both lower bounds of the previous item are sharp for this class;
+\item $k(ab,\varepsilon)\ge a\,k(b,\varepsilon)$, from an exact limit formula for thresholds of sums of disjoint products (Theorem~\ref{thm:products}, Corollary~\ref{cor:products});
+\item for projected balls $\|AX\|^2\ge t$ ($A$ with orthonormal rows) at $k=4,5$, the worst error over all ranks and radii is $2\Phi(1)-1$, and $1-e^{-1}$ over ranks at least two; as the rank grows the worst error tends to $E_{\lfloor k/2\rfloor}(1)$ for arbitrary projections and to $E_k(1)$ for coordinate projections, with an explicit first-order correction at $k=4,5$ (Theorems~\ref{thm:balls} and~\ref{thm:highrank});
+\item sharp concentration of $AX$ in shrinking balls, $\sup_z\lim_{h\to0}\sup\Pb(\|AX-z\|\le h)=s!/(m/2+1)_s$ with $s=\lfloor k/4\rfloor$, and the full dependence $2/(m+2+\|z\|^4)$ on the center at $k=4,5$ (Theorem~\ref{thm:point});
+\item for neighborhoods of the vertices of a regular simplex with $N$ vertices at $k=4,5$, an arithmetic criterion for when the bound $2/N$ from squares of quadratics is sharp; it fails for a set of $N$ of density $1/\sqrt2$, and at $N=5$ the sharp value is $0.39495223006448\ldots$, an explicit algebraic number (Theorems~\ref{thm:simplex} and~\ref{thm:five});
+\item for neighborhoods of the cube $\{\pm1\}^m$ at $k=8,9$, the sharp bound $6/(m+6)$ is attained exactly when $m\ge19$ (Theorem~\ref{thm:cube}, computer-assisted), together with partial results for product grids of Hermite roots (Section~\ref{sec:grids}).
+\end{itemize}
+
+\subsection*{What is new}
+The scalar extremal bounds that drive Sections~\ref{sec:halfspaces}--\ref{sec:oneform} are classical: for laws on the line with prescribed moments, the Chebyshev--Markov--Stieltjes inequalities bound the mass of a half-line by sums of Christoffel numbers of Gauss and Radau-type quadratures (Akhiezer~\cite[Chapter~II, Section~5]{Akh65}, Karlin and Studden~\cite{KS66}, Krein and Nudelman~\cite{KN77}), and the mean-variance case is Cantelli's inequality. For $k$-wise independent bits these bounds were used, apparently for the first time, by Benjamini, Gurel-Gurevich and Peled~\cite{BGP12}, who obtained $\Theta(1/\sqrt k)$ bounds (up to a logarithm) for the majority function. What is new is that these bounds transfer, with equality, to exact $k$-wise Gaussian coordinates: the identity $E_k(d)=M_k(d)$ and the realization lemma behind it, the parity identity $E_{2s}=E_{2s+1}$, the characterization $E_k(d)=1\iff k<2d$ with the exponential gap at $k=2d$, the constants $\pi^2/8$ and $\pi/4$ in the necessary independence with the matching $\erf(\pi a/4)$ law for one-form tests, the sharp centered and affine halfspace values, the quartic value $(3+\sqrt6)/6$, the inequality $k(ab,\varepsilon)\ge ak(b,\varepsilon)$, and the exact values for projected balls, shrinking balls, simplices and the cube. To our knowledge none of these statements appears in the literature. Previously known were the order bounds quoted above: $O(\varepsilon^{-2})$ for $d=1$ (Gaussian~\cite{DKN10}; $\tilde O(\varepsilon^{-2})$ for bits~\cite{DGJSV10}), $O(\varepsilon^{-8})$ for $d=2$~\cite{DKN10}, $O_d(\varepsilon^{-2^{O(d)}})$ in general~\cite{Kan11}, and $\Omega(d^2\varepsilon^{-2})$ without an explicit constant~\cite{ODo12,Kan12}. Our results say nothing about the sufficiency side for $d\ge2$ beyond the class of one-form tests; in particular the bound $k(d,\varepsilon)=O(d^2\varepsilon^{-2})$ suggested by Kane remains open.
+
+\subsection*{Notation}
+$\gamma_n$ is the standard Gaussian law on $\R^n$, $\varphi$ and $\Phi$ are the standard normal density and distribution function, $\bPhi=1-\Phi$ and $\erf(x)=2\Phi(\sqrt2x)-1$. $H_j$ is the monic probabilists' Hermite polynomial, $H_{j+1}(x)=xH_j(x)-jH_{j-1}(x)$, so that $\E H_i(G)H_j(G)=j!\,\delta_{ij}$ and $H_j'=jH_{j-1}$. $Q_\ell$ denotes the $\ell$-point Gauss--Hermite rule, the probability law on the zeros of $H_\ell$ with the Christoffel weights; it integrates polynomials of degree at most $2\ell-1$ exactly against $\gamma_1$. $K_m(x,y)=\sum_{j\le m}H_j(x)H_j(y)/j!$ is the reproducing kernel of polynomials of degree at most $m$ in $L^2(\gamma_1)$. $\|\cdot\|_{\TV}$ is the total variation norm of a signed measure. All polynomials are real.
+
+\section{Moment laws and exact marginals}\label{sec:reduction}
+
+\subsection{Correcting finitely many moments}
+For a fixed dimension $b$ and degree $k$ let $v(x)$ be the column of all monomials of degree at most $k$ in $x\in\R^b$, the constant included.
+
+\begin{lemma}\label{lem:repair}
+Let $C\subset\R^b$ be compact. Let $P_N$ be probability laws converging weakly to a law $P$ with $P(\partial C)=0$ and $\int_Cvv^T\,dP$ positive definite, and let $Q_N$ be probability laws with finite absolute moments of order $k$ such that $e_N=\int v\,dP_N-\int v\,dQ_N\to0$. Then there are probability laws $Q_N'$ with $\int v\,dQ_N'=\int v\,dP_N$ and $\|Q_N'-Q_N\|_{\TV}\to0$. For large $N$ one can take $Q_N'=(1-\delta_N)Q_N+\rho_N$ with $\delta_N\to0$ and $\rho_N\ge0$ absolutely continuous with respect to $P_N$ and carried by $C$; if $e_N$ depends on $Q_N$ only through its moment vector, the bound on $\|Q_N'-Q_N\|_{\TV}$ depends only on $e_N$.
+\end{lemma}
+
+\begin{proof}
+Put $M_N=\int_Cvv^T\,dP_N$. The integrand is bounded on $C$ and continuous, and $P(\partial C)=0$, so $M_N\to M=\int_Cvv^T\,dP$, which is invertible; hence $\|M_N^{-1}\|$ is bounded for large $N$. Let $\delta_N=\|e_N\|^{1/2}$ and
+\[
+ Q_N'=(1-\delta_N)Q_N+\delta_NP_N+g_N\,dP_N,\qquad g_N(x)=\mathbf 1_C(x)\,v(x)^TM_N^{-1}(1-\delta_N)e_N .
+\]
+Then $\int v\,dQ_N'=(1-\delta_N)(\int v\,dP_N-e_N)+\delta_N\int v\,dP_N+(1-\delta_N)e_N=\int v\,dP_N$, which includes total mass one. Since $\sup_C|v|$ is finite, $|g_N|\le c\|e_N\|\le\delta_N$ for large $N$, so $\rho_N=(\delta_N+g_N)P_N\ge0$ and $Q_N'$ is a probability law; $\|Q_N'-Q_N\|_{\TV}\le2\delta_N+c\|e_N\|\to0$. For the finitely many small $N$ (and when $e_N=0$) take $Q_N'=P_N$ or $Q_N'=Q_N$.
+\end{proof}
+
+We use the lemma with $P_N=\gamma_b$ (and $C=[-1,1]^b$; no nonzero polynomial vanishes on a set of positive Lebesgue measure), with $P_N$ a multinomial or sign-sum reference converging to a nondegenerate Gaussian, and with gamma and chi-square references on an interval of $(0,\infty)$.
+
+\subsection{Realizing moment laws by normalized sums}
+
+\begin{lemma}\label{lem:realize}
+Let $\rho$ be a law on $\R$ with a continuous distribution function, mean $0$, variance $1$ and finite moments of all orders, and let $m,k\ge1$. Let $W\in\R^m$ have finite absolute moments of order $k$ and the moments of $\gamma_m$ through degree $k$. Then for every $N\ge1$ there is a random array $(X_{ij})_{i\le N,\,j\le m}$ such that any $k$ rows $X_i=(X_{i1},\dots,X_{im})$ are independent with law $\rho^{\otimes m}$, and
+\[
+ S_N=N^{-1/2}\sum_{i=1}^{N}X_i\ \Longrightarrow\ W\qquad(N\to\infty).
+\]
+In particular, for $\rho=\gamma_1$ any $k$ entries of the array are independent standard normals.
+\end{lemma}
+
+\begin{proof}
+\emph{Cells.} Fix $t\ge1$ and partition $\R$ into $2^t$ intervals of $\rho$-probability $2^{-t}$; take the $q=2^{tm}$ product cells in $\R^m$, each of $\rho^{\otimes m}$-probability $p_j=1/q$, and let $u_j$ be the conditional mean of $Y\sim\rho^{\otimes m}$ on cell $j$. Then $\sum_jp_ju_j=0$ and, by the product structure, the covariance of the cell mean of $Y$ is $\sigma_t^2I_m$, where $\sigma_t^2=\Var\E[Y_1\mid\text{interval}]\le1$; since the dyadic quantile partitions are nested and generate the Borel sets up to null sets, $\sigma_t\to1$ by $L^2$ martingale convergence.
+
+\emph{Counts.} Let $C=(C_1,\dots,C_q)$ be multinomial$(N;p_1,\dots,p_q)$ and $D_j=(C_j-Np_j)/\sqrt N$ for $j<q$. The law $P_N$ of $D$ converges weakly to $N(0,\Sigma)$ with $\Sigma_{ij}=p_i\delta_{ij}-p_ip_j$ ($i,j<q$), which is positive definite, and every fixed moment of $D$ converges to the Gaussian one (expand the moments of normalized sums of centered bounded indicators: singleton indices contribute zero, pairings give the Gaussian value, the other partitions $O(N^{-1/2})$). Let $L$ be the $m\times(q-1)$ matrix with columns $u_j-u_q$. Using $\sum_{j<q}C_j=N-C_q$ and $\sum_jp_ju_j=0$ one checks $LD=N^{-1/2}\sum_{j\le q}C_ju_j$, and $L\Sigma L^T$ is the covariance of one cell mean, $\sigma_t^2I_m$. Put $B=L\Sigma^{1/2}/\sigma_t$, so $BB^T=I_m$, let $Z\sim\gamma_{q-1}$ be independent of $W$ and
+\[
+ U=\Sigma^{1/2}\bigl(B^TW+(I-B^TB)Z\bigr).
+\]
+Then $LU=\sigma_tW$. Each moment of $U$ of degree at most $k$ is a polynomial expression in $(W,Z)$ of degree at most $k$; as $W$ and $Z$ are independent and $W$ has the Gaussian moments through $k$, it is unchanged if $W$ is replaced by an independent $\gamma_m$ vector, and then $U\sim N(0,\Sigma)$ because $B^TB$ is a projection. So $U$ has the moments of $N(0,\Sigma)$ through degree $k$.
+
+\emph{Rounding and repair.} Let $\Lambda_N$ be the set of feasible centered counts $((c_j-Np_j)/\sqrt N)_{j<q}$, $c\in\mathbb Z_{\ge0}^q$, $\sum c_j=N$, and let $\pi_N(U)$ be a nearest point of $\Lambda_N$ to $U$ (deterministic tie rule). For fixed $u$, rounding $Np_j+\sqrt Nu_j$ to integers for $j<q$ and putting the remainder in cell $q$ gives a feasible point at distance $O_q(N^{-1/2})$ once $N$ is large, so $\pi_N(U)\to U$ pointwise; and comparing with a feasible point $\lambda_N$ of norm $O_q(1)$, $\|\pi_N(U)\|\le\|U\|+\|U-\lambda_N\|\le2\|U\|+O_q(1)$. Dominated convergence gives convergence of the moments of $\pi_N(U)$ through degree $k$ to those of $U$, hence to the limits of the moments of $P_N$. Lemma~\ref{lem:repair} (reference $P_N$, limit $N(0,\Sigma)$, $C=[-1,1]^{q-1}$) gives laws $Q_N'$ on $\Lambda_N$ with exactly the multinomial moments through degree $k$ and $Q_N'\Rightarrow U$.
+
+\emph{Exact marginals.} Draw centered counts from $Q_N'$, the corresponding counts $C$, and then assign the labels to the positions $1,\dots,N$ uniformly among the arrangements with these counts. For distinct positions $i_1,\dots,i_r$, $r\le k$, and labels $j_1,\dots,j_r$ in which label $j$ occurs $a_j$ times, the conditional probability of this word is $\prod_j(C_j)_{a_j}/(N)_r$, $(c)_a=c(c-1)\cdots(c-a+1)$. The numerator is a polynomial of degree $r\le k$ in $C$, hence in $D$ (also when label $q$ occurs, since $C_q=N-\sum_{j<q}C_j$), so its expectation is the multinomial one, and the word has probability $\prod_jp_j^{a_j}$: the labels at any $r\le k$ positions are independent and uniform. Given the labels, draw the rows independently, row $i$ from $\rho^{\otimes m}$ conditioned on its cell. Any $r\le k$ rows then have law $(\sum_jp_j\rho^{\otimes m}|_{\text{cell }j})^{\otimes r}=(\rho^{\otimes m})^{\otimes r}$.
+
+\emph{Approximation.} Write $S=N^{-1/2}\sum_iu_{J_i}+N^{-1/2}\sum_i(X_i-u_{J_i})$, $J_i$ the label of row $i$. The first term is $LD\Rightarrow LU=\sigma_tW$. Given all labels the residuals are independent and centered, and each label is uniform, so the second term has $\E\|\cdot\|^2=\E\,\mathrm{tr}\Var(Y\mid\text{cell})=m(1-\sigma_t^2)$. For test functions bounded by one with Lipschitz constant one the residual changes expectations by at most $\sqrt{m(1-\sigma_t^2)}$. For fixed $t$ the bounded-Lipschitz distance between $S_N$ and $\sigma_tW$ is therefore at most $o(1)+\sqrt{m(1-\sigma_t^2)}$ as $N\to\infty$. Since $\sigma_tW\Rightarrow W$ as $t\to\infty$, letting $t=t(N)$ grow slowly enough gives $S_N\Rightarrow W$ along all $N$ (the bounded-Lipschitz metric metrizes weak convergence).
+\end{proof}
+
+\begin{corollary}\label{cor:transfer}
+Let $\mu$ be a $k$-moment law on $\R^n$ and $B\subset\R^n$ a Borel set with $\mu(\partial B)=0$. For every $\eta>0$ there are $N$, a $k$-wise Gaussian vector $X\in\R^{nN}$ and the matrix $A=N^{-1/2}(I_n,\dots,I_n)$, whose rows are orthonormal, with $|\Pb(AX\in B)-\mu(B)|<\eta$, while $AG\sim\gamma_n$ for a standard Gaussian $G$.
+\end{corollary}
+
+\begin{proof}
+Apply Lemma~\ref{lem:realize} with $\rho=\gamma_1$ and $W\sim\mu$, and the portmanteau theorem.
+\end{proof}
+
+\subsection{The reduction and the parity identity}
+Let $M_k(d)$ be defined as $E_k(d)$, with $k$-wise Gaussian vectors replaced by $k$-moment laws.
+
+\begin{theorem}\label{thm:EM}
+$E_k(d)=M_k(d)$ for all $k,d\ge1$.
+\end{theorem}
+
+\begin{proof}
+A $k$-wise Gaussian vector has Gaussian coordinates, hence absolute moments of all orders, and each monomial of degree at most $k$ involves at most $k$ distinct coordinates; so its law is a $k$-moment law and $E_k(d)\le M_k(d)$. Conversely let $W\sim\mu$ be a $k$-moment law on $\R^n$ and $p$ a nonconstant polynomial of degree at most $d$ (constants have discrepancy zero). Choose $\eta_j\downarrow0$ with $\mu(p=-\eta_j)=0$; also $\gamma_n(p=-\eta_j)=0$, since the zero set of a nonconstant polynomial is Lebesgue-null. With $A$ and $X$ from Corollary~\ref{cor:transfer} applied to $B=\{p\ge-\eta_j\}$, the polynomial $x\mapsto p(Ax)+\eta_j$ on $\R^{nN}$ has degree at most $d$, and its acceptance probabilities under $X$ and under $G$ are within any prescribed distance of $\mu(p\ge-\eta_j)$ and equal to $\gamma_n(p\ge-\eta_j)$. Hence $E_k(d)\ge|\mu(p\ge-\eta_j)-\gamma_n(p\ge-\eta_j)|$, and the events decrease to $\{p\ge0\}$ as $j\to\infty$.
+\end{proof}
+
+\begin{theorem}\label{thm:parity}
+$E_{2s}(d)=E_{2s+1}(d)$ for all $s,d\ge1$.
+\end{theorem}
+
+\begin{proof}
+$E_{2s+1}\le E_{2s}$ is clear. Let $k=2s$, let $X$ be $k$-wise Gaussian in $\R^n$ and $p$ of degree at most $d$. Let $T$ be independent of $X$ with $\Pb(T=1)=R^{k+1}/(1+R^{k+1})$ and $T=-R$ otherwise. Since $k+1$ is odd, $\E T^{k+1}=0$, and $\E T^j\to1$ for $j\le k$ as $R\to\infty$. Hence the moments of $TX$ of degree $j\le k$ tend to the Gaussian ones, those of degree $k+1$ vanish, as for $\gamma_n$, and $\|\mathcal L(TX)-\mathcal L(X)\|_{\TV}\le\Pb(T\ne1)\to0$; $TX$ has moments of all orders. Lemma~\ref{lem:repair} with $P_N=\gamma_n$ turns $\mathcal L(TX)$ into $(k+1)$-moment laws at total variation distance $o(1)$ from $\mathcal L(X)$. Their discrepancy for $p$ tends to that of $X$, so $M_{k+1}(d)\ge E_k(d)$, and Theorem~\ref{thm:EM} gives $E_{k+1}(d)\ge E_k(d)$.
+\end{proof}
+
+From now on lower bounds are proved by exhibiting moment laws, and the classes of tests matter: Corollary~\ref{cor:transfer} realizes a moment law through the projection $AX$ with $A=N^{-1/2}(I_n,\dots,I_n)$, so a construction in dimension one uses the equal-coefficient unit linear form $L(x)=N^{-1/2}\sum_ix_i$, and a construction in dimension $n$ uses a matrix with orthonormal rows.
+
+\section{Halfspaces and a quartic test}\label{sec:halfspaces}
+
+\subsection{Quadrature rules and interpolation majorants}
+
+\begin{lemma}\label{lem:majorant}
+Let $y_1<\dots<y_n$ and $1\le r\le n$. Let $A$ be the polynomial of degree at most $2n-2$ with $A(y_i)=\mathbf 1_{i\ge r}$ for all $i$ and $A'(y_i)=0$ for $i\ne r$. Then $A\ge\mathbf 1_{[y_r,\infty)}$ on $\R$.
+\end{lemma}
+
+\begin{proof}
+There are $2n-1$ conditions, so $A$ exists and is unique. If $r=1$ the constant $1$ satisfies them, so $A\equiv1$. Let $r\ge2$. Then $A$ is not constant and $A'\not\equiv0$ has degree at most $2n-3$. It vanishes at the $n-1$ nodes $y_i$, $i\ne r$, and by Rolle's theorem at a point strictly inside each of the $(r-2)+(n-r)$ gaps $(y_i,y_{i+1})$ whose endpoint values agree, that is, all gaps except $(y_{r-1},y_r)$. These are $2n-3$ distinct zeros, so they are all the zeros of $A'$, all simple, and $A'$ changes sign at each. On $(y_{r-1},y_r)$ the function rises from $0$ to $1$ with no critical point, so $A'>0$ there and up to the first zero to the right of $y_r$ (or on all of $(y_{r-1},\infty)$ if $r=n$). Following the sign changes to the left, $A'<0$ just left of $y_{r-1}$, every node $y_i$, $i<r$, is a local minimum with value $0$, each Rolle zero between them a local maximum, and $A'<0$ on $(-\infty,y_1)$; hence $A\ge0$ on $(-\infty,y_r]$. To the right, every node $y_i$, $i>r$, is a local minimum with value $1$, the Rolle zeros are maxima, and $A'>0$ on $(y_n,\infty)$; hence $A\ge1$ on $[y_r,\infty)$.
+\end{proof}
+
+\begin{lemma}\label{lem:radau}
+Let $m\ge1$, $t\in\R$ with $H_m(t)\ne0$, and $c=H_{m+1}(t)/H_m(t)$. The polynomial $\pi_t=H_{m+1}-cH_m$ has $m+1$ simple real zeros, one of which is $t$. The probability law $\nu_t$ on these zeros with weight $w(x)=1/K_m(x,x)$ at the zero $x$ integrates every polynomial of degree at most $2m$ exactly against $\gamma_1$. The same holds for $Q_{m+1}$ (the case $c=0$), whose weights are $1/K_m(x,x)$ and which is exact through degree $2m+1$.
+\end{lemma}
+
+\begin{proof}
+Let $J$ be the $(m+1)\times(m+1)$ Jacobi matrix of $\gamma_1$ (zero diagonal, off-diagonal entries $\sqrt1,\dots,\sqrt m$), whose leading principal minors give $\det(x-J_{j})=H_j(x)$ by the recurrence. Adding $c$ to the last diagonal entry and expanding along the last row gives $\det(x-J')=(x-c)H_m-mH_{m-1}=H_{m+1}-cH_m$. As $J'$ is real symmetric with nonzero off-diagonal entries, its eigenvalues are real and simple. Let $w(x)=\int\ell_x\,d\gamma_1$ with $\ell_x$ the Lagrange cardinal polynomials of the zeros. For $\deg f\le2m$ write $f=g\pi_t+r$ with $\deg g\le m-1$, $\deg r\le m$; $\int g\pi_t\,d\gamma_1=0$ by orthogonality of $H_m,H_{m+1}$ to lower degrees, and the rule integrates $r$ exactly; so the rule is exact through $2m$. Then $w(x)=\int\ell_x^2\,d\gamma_1>0$. Finally $\int\ell_x(y)K_m(x,y)\,d\gamma_1(y)=\ell_x(x)=1$ by the reproducing property, and evaluating the same integral by the rule gives $w(x)K_m(x,x)$. For $c=0$ the quotient $g$ may have degree $m$, giving exactness through $2m+1$.
+\end{proof}
+
+\begin{lemma}\label{lem:pair}
+Let $\nu$ be a finitely supported symmetric probability law on $\R$ whose moments agree with those of $\gamma_1$ through degree $2\ell-1$ and whose moment of order $2\ell$ is smaller by $\delta\ge0$. Let $\nu_R=(1-\pi_R)\nu+\frac{\pi_R}2(\delta_R+\delta_{-R})$ with $\pi_R=\delta/(R^{2\ell}-\int x^{2\ell}d\nu)$. Then for $\kappa\in\{2\ell,2\ell+1\}$ there are $\kappa$-moment laws $\mu_R=(1-\epsilon_R)\nu_R+\rho_R$, with $\epsilon_R\to0$ and $\rho_R\ge0$ absolutely continuous, such that $\|\mu_R-\nu\|_{\TV}\to0$ as $R\to\infty$. The same holds for $\nu_R$ translated by $1/R$.
+\end{lemma}
+
+\begin{proof}
+$\nu_R$ is symmetric, its moment of order $2\ell$ equals the Gaussian one, and its moments of order $j<2\ell$ differ from those of $\nu$ by $O(\pi_RR^j)=O(R^{j-2\ell})$; also $\|\nu_R-\nu\|_{\TV}\le2\pi_R$. After translation by $1/R$ the moments through $2\ell+1$ still converge to the Gaussian ones (binomial expansion; the odd moment of order $2\ell+1$ of $\nu_R$ is zero). Lemma~\ref{lem:repair} with $P_N=\gamma_1$ finishes the proof.
+\end{proof}
+
+\subsection{Halfspaces through the origin}
+
+\begin{theorem}\label{thm:centered}
+Let $k\ge1$ and $s=\lfloor k/4\rfloor$. Over all dimensions, unit coefficient vectors $b$ ($\sum b_i^2=1$), $L=\sum_ib_iX_i$ and $k$-wise Gaussian $X$,
+\[
+ \sup\Bigl|\Pb(L\ge0)-\tfrac12\Bigr|=\frac{4^s}{2(2s+1)\binom{2s}{s}}\sim\frac{\sqrt\pi}{2\sqrt k}.
+\]
+The supremum is already attained in the limit by equal positive coefficients. The values are $1/2,1/3,4/15,8/35$ for $s=0,1,2,3$.
+\end{theorem}
+
+\begin{proof}
+Let $\ell=2s+1$, and let $w_0$ be the weight of $Q_\ell$ at its central node $0$. By Lemma~\ref{lem:radau}, $w_0=1/K_{2s}(0,0)$. Since $H_{2j}(0)=(-1)^j(2j-1)!!$ and $H_{2j+1}(0)=0$, $K_{2s}(0,0)=\sum_{j\le s}\binom{2j}{j}4^{-j}=(2s+1)\binom{2s}{s}4^{-s}$, the last identity by induction on $s$ (the increment from $s$ to $s+1$ is $\binom{2s}{s}4^{-s}(2s+1)/(2s+2)$ on both sides). The claimed value is $w_0/2$; Stirling's formula gives the asymptotic.
+
+\emph{Upper bound.} For $s=0$ there is nothing to prove. For $s\ge1$ apply Lemma~\ref{lem:majorant} to the $\ell$ nodes of $Q_\ell$ with $y_r=0$: $A$ has degree at most $2\ell-2=4s\le k$ and $A\ge\mathbf1_{[0,\infty)}$. The form $L$ has the moments of $G\sim\gamma_1$ through degree $k$ (expand $(\sum b_iX_i)^j$), so
+\[
+ \Pb(L\ge0)\le\E A(L)=\E A(G)=\int A\,dQ_\ell=Q_\ell([0,\infty))=\tfrac{1+w_0}2,
+\]
+using exactness of $Q_\ell$ through degree $2\ell-1$ and symmetry of $Q_\ell$. Applied to $-L$ this gives $\Pb(L>0)\ge(1-w_0)/2$, hence $\Pb(L\ge0)\ge(1-w_0)/2$, also when $L$ has an atom at $0$.
+
+\emph{Sharpness.} If $k\le2\ell-1$ let $\nu=Q_\ell$; it is a $k$-moment law. If $k\in\{2\ell,2\ell+1\}$, the moment of order $2\ell$ of $Q_\ell$ is smaller than the Gaussian one by $\ell!$: $x^{2\ell}-H_\ell^2$ has degree below $2\ell$, $H_\ell$ vanishes at the nodes and $\E H_\ell(G)^2=\ell!$. Lemma~\ref{lem:pair}, with translation by $1/R$, gives $k$-moment laws $\mu_R$ with $\|\mu_R-Q_\ell\|_{\TV}\to0$ whose atoms are the translated atoms of $\nu_R$, none at $0$. So $\mu_R(\{0\})=0$ and $\mu_R([0,\infty))\to Q_\ell((-1/R,\infty))\to(1+w_0)/2$. By Corollary~\ref{cor:transfer} with $B=[0,\infty)$ these probabilities are approached by $\Pb(L\ge0)$ for the equal-coefficient form $L$ and suitable $k$-wise Gaussian $X$.
+\end{proof}
+
+This is the Chebyshev--Markov--Stieltjes extremal bound for the Gaussian moment problem at the point $0$~\cite[Chapter~II, Section~5]{Akh65},~\cite{KS66}; the content of Theorem~\ref{thm:centered} is that it is attained by unit linear forms of exactly $k$-wise Gaussian coordinates.
+
+\subsection{All affine halfspaces}
+
+\begin{theorem}\label{thm:affine}
+$E_1(1)=1$, and for every $m\ge1$, with $U_m(t)=\sum_{x\ge t,\ \pi_t(x)=0}1/K_m(x,x)$ as in Lemma~\ref{lem:radau},
+\[
+ E_{2m}(1)=E_{2m+1}(1)=\sup_{t:\,H_m(t)\ne0}\bigl[U_m(t)-\bPhi(t)\bigr].
+\]
+Moreover $U_m$ is nonincreasing on $\{H_m\ne0\}$.
+\end{theorem}
+
+\begin{proof}
+$E_1(1)=1$ is the case $d=1$ of Theorem~\ref{thm:threshold}. Let $k=2m$; the odd level follows from Theorem~\ref{thm:parity}. By Theorem~\ref{thm:EM} it suffices to consider $2m$-moment laws $\mu$ on $\R^n$ and nonconstant affine $p(x)=a\cdot x+a_0$. With $L=a\cdot x/\|a\|$ and $t=-a_0/\|a\|$ the law of $L$ is a $2m$-moment law on $\R$ and the event is $\{L\ge t\}$. A deficit $\bPhi(t)-\mu(L\ge t)$ equals the excess $\mu(-L>-t)-\Pb(G>-t)$ of the open half-line for the reflected law, and $\mu((u,\infty))=\lim_j\mu([u+1/j,\infty))$ with $\bPhi$ continuous. So $E_{2m}(1)$ is the supremum over $t$ and $2m$-moment laws $\nu$ on $\R$ of $\nu([t,\infty))-\bPhi(t)$. If $H_m(t)=0$, approach $t$ from below by $t_j$ with $H_m(t_j)\ne0$: $\nu([t,\infty))\le\nu([t_j,\infty))$ and $\bPhi(t_j)\to\bPhi(t)$. So only $t$ with $H_m(t)\ne0$ matter.
+
+For such $t$ the zeros $y_1<\dots<y_{m+1}$ of $\pi_t$ contain $t=y_r$. Lemma~\ref{lem:majorant} gives $A$ of degree at most $2m$ with $A\ge\mathbf1_{[t,\infty)}$, $A(y_i)=\mathbf1_{i\ge r}$, so $\nu([t,\infty))\le\int A\,d\nu=\int A\,d\nu_t=U_m(t)$ by Lemma~\ref{lem:radau}. Conversely $\nu_t$ is a $2m$-moment law with $\nu_t([t,\infty))=U_m(t)$. Translate it by $\eta>0$, with $\eta<t-y_{r-1}$ if $r\ge2$ (any $\eta>0$ if $r=1$), and let $\eta\to0$; Lemma~\ref{lem:repair} with $P_N=\gamma_1$ repairs the moments with $o(1)$ change in total variation and adds only absolutely continuous mass, so the repaired laws have no atom at $t$ and give $[t,\infty)$ probability tending to $U_m(t)$. Corollary~\ref{cor:transfer} transfers them to $k$-wise Gaussian coordinates. Since $U_m(t)$ is the supremum of $\nu([t,\infty))$ over $2m$-moment laws, it is nonincreasing.
+\end{proof}
+
+\begin{remark}\label{rem:affine}
+The program \texttt{code/affine.py} encloses $E_{2m}(1)$ for $m\le10$. For dyadic rational $t$ the node polynomial $H_m(t)H_{m+1}-H_{m+1}(t)H_m$ has rational coefficients; its zeros are isolated rigorously in ball arithmetic (Arb, through python-flint), the weights $1/K_m(x,x)$ and $\bPhi(t)$ are evaluated as balls, and on an interval $[a,b]$ the excess is at most $U_m(a)-\bPhi(b)$ by monotonicity, while for $t\le-8$ it is at most $\Phi(-8)$ and for $t\ge8$ at most $U_m(8)$. Branch and bound stops when the upper and lower bounds differ by at most $10^{-7}$. The output (\texttt{data/affine.tsv}) gives, rounded outward to $10^{-7}$,
+\begin{center}
+\begin{tabular}{cc@{\qquad}cc}
+$k$ & $E_k(1)\in$ & $k$ & $E_k(1)\in$\\ \hline
+$2,3$ & $[0.5409365,0.5409367]$ & $12,13$ & $[0.2418594,0.2418596]$\\
+$4,5$ & $[0.3842200,0.3842202]$ & $14,15$ & $[0.2309151,0.2309153]$\\
+$6,7$ & $[0.3416583,0.3416585]$ & $16,17$ & $[0.2122033,0.2122035]$\\
+$8,9$ & $[0.2890921,0.2890923]$ & $18,19$ & $[0.2047828,0.2047830]$\\
+$10,11$ & $[0.2705457,0.2705459]$ & $20,21$ & $[0.1913478,0.1913480]$\\
+\end{tabular}
+\end{center}
+In particular the affine value $0.38422\ldots$ at $k=4$ exceeds the centered value $1/3$. The case $m=1$ is the mean-variance (Cantelli) problem, $E_2(1)=\max_{s>0}[1/(1+s^2)+\Phi(s)-1]$; \texttt{code/e2.py} encloses it as $0.540936541548673603981656\ldots$ (Lemma~\ref{lem:Hmax}).
+\end{remark}
+
+\subsection{A quartic test}
+
+\begin{proposition}\label{prop:quartic}
+For $6\le k\le9$ and unit linear forms $L$ of $k$-wise Gaussian vectors,
+\[
+ \sup_{a\ge0}\ \lim_{h\downarrow0}\ \sup_{X,L}\Pb\bigl(|L^2-a^2|\le h\bigr)=\frac{3+\sqrt6}{6}=0.908248\ldots,
+\]
+attained at $a^2=3-\sqrt6$. The Gaussian probability tends to $0$, and $\{|L^2-a^2|\le h\}=\{h^2-(L^2-a^2)^2\ge0\}$ is a quartic threshold; hence $E_9(4)\ge(3+\sqrt6)/6$.
+\end{proposition}
+
+\begin{proof}
+Put $u=a^2$. The even and odd Gaussian polynomials of degree at most three have the orthonormal bases $1,(x^2-1)/\sqrt2$ and $x,(x^3-3x)/\sqrt6$, so the squared norms of evaluation at $a$ in these two spaces are $D_e=1+(u-1)^2/2$ and $D_o=u+u(u-3)^2/6$. Let $\kappa$ be the reproducing polynomial at $a$ of either space, normalized by $\E\kappa(G)^2=1$; then $\kappa(\pm a)^2=D$ and $\deg\kappa^2\le6\le k$, so $\E\kappa(L)^2=1$. Since $\kappa^2\ge0$ and $\inf_{|x^2-u|\le h}\kappa(x)^2\to D$ as $h\to0$, uniformly in $X$ and $L$, the limit is at most $1/\max(D_e,D_o)$ for $a>0$ and at most $1/D_e(0)=2/3$ for $a=0$.
+
+Now $D_o'(u)=((u-2)^2+1)/2>0$, $D_e$ decreases on $[0,1]$ and increases afterwards, and $6(D_o-D_e)=u^3-9u^2+21u-9=(u-3)(u^2-6u+3)$, which is negative on $[0,u_*)$, positive on $(u_*,3)$, with $u_*=3-\sqrt6\in(0,1)$. Hence $\max(D_e,D_o)\ge D_e(u_*)$ on $[0,u_*]$ and $\ge D_o(u_*)$ on $[u_*,\infty)$, and the minimum over $u\ge0$ is $D_e(u_*)=6-2\sqrt6$, whose reciprocal is $(3+\sqrt6)/6$.
+
+For equality take $Q_4$, with nodes $\pm\sqrt{3\mp\sqrt6}$. Its weight on the inner pair is $(3+\sqrt6)/6$, by solving $w+w'=1$, $w(3-\sqrt6)+w'(3+\sqrt6)=1$. For $k\le7$ it is a $k$-moment law; for $k=8,9$ its eighth moment falls short by $4!$, and Lemma~\ref{lem:pair} (without translation) gives $k$-moment laws converging to $Q_4$ in total variation whose atoms are those of $Q_4$ and $\pm R$. For fixed small $h$ these give zero mass to $\{|x^2-u_*|=h\}$, so Corollary~\ref{cor:transfer} with $B=\{|x^2-u_*|\le h\}$ gives probabilities tending to at least $(3+\sqrt6)/6$.
+\end{proof}
+
+\section{The first level with error below one}\label{sec:threshold}
+
+\begin{theorem}\label{thm:threshold}
+For every $d\ge1$, $E_k(d)=1$ for $1\le k<2d$ and $E_k(d)\le1-\frac15e^{-2d}$ for $k\ge2d$. Consequently $k(d,\varepsilon)=2d$ whenever $1-e^{-2d}/5\le\varepsilon<1$. For $d\ge2$,
+\begin{equation}\label{eq:gap}
+ \tfrac15e^{-2d}\le1-E_{2d}(d)\le2\exp\Bigl(-\frac{\pi^2\lfloor d/2\rfloor^2}{8(d+1/2)}\Bigr).
+\end{equation}
+\end{theorem}
+
+The proof of the first two statements does not use Section~\ref{sec:reduction}: the construction is an explicit finite vector.
+
+\begin{proof}[Proof of $E_k(d)=1$ for $k<2d$]
+Fix $0<\delta<1/2$ and a hidden variable $H$ equal to $b=\delta/(1-\delta)$ with probability $1-\delta$ and to $-1$ with probability $\delta$, so $\E H=0$ and $|H|\le1$. Take $N$ blocks of $d$ coordinates. Conditionally on $H$ the blocks are independent, and block $\beta$ receives the sign word $\sigma\in\{\pm1\}^d$ with probability $2^{-d}(1+H\prod_i\sigma_i)$. Multiply each sign by an independent half-normal magnitude. Summing out one sign of a block shows that every proper subset of a block has independent fair signs given $H$. A set of at most $2d-1$ coordinates contains at most one complete block, so given $H$ the probability of a sign pattern on it is the fair one times at most one factor $1+H\prod_i\sigma_i$, whose average over $H$ is one. Hence the selected signs are independent and fair, and with the magnitudes the coordinates are $(2d-1)$-wise Gaussian.
+
+Let $S=N^{-1}\sum_\beta\prod_{i\in\beta}X_i$, a multilinear polynomial of degree $d$. Given $H$ each block product has mean $Ha_d$, $a_d=(2/\pi)^{d/2}$, and second moment one, so $\Var(S\mid H)\le1/N$; under $G$, $S$ has mean $0$ and variance $1/N$. With $t=ba_d/2$, Cantelli's inequality applied to $\{S<t\}$ given $H=b$ (mean $2t$) and to $\{S\ge t\}$ under $G$ gives
+\[
+ \Pb(S\ge t)-\Pb(S(G)\ge t)\ \ge\ (1-\delta)\Bigl(1-\frac1{1+Nt^2}\Bigr)-\frac1{1+Nt^2}=1-\delta-\frac{2-\delta}{1+Nt^2}.
+\]
+Let $N\to\infty$ and then $\delta\to0$.
+\end{proof}
+
+For example, $d=2$, $N=10^5$ and $\delta=1/20$ give a $3$-wise Gaussian vector in $2\cdot10^5$ coordinates and a quadratic threshold with error greater than $0.882$ (here $t=1/(19\pi)$, and $\pi^2<10$ gives $Nt^2>27.7$).
+
+\begin{proof}[Proof of $E_k(d)\le1-e^{-2d}/5$ for $k\ge2d$]
+Let $p$ be nonzero of degree at most $d$, normalized by $\E p(G)^2=1$. As $2d\le k$, $\E p(X)=\E p(G)$ and $\E p(X)^2=1$. Gaussian hypercontractivity gives $\|p(G)\|_q\le(q-1)^{d/2}$ for $q>2$ (the Gaussian hypercontractivity theorem~\cite[Section~11.1]{ODo14}; the passage to polynomials of degree at most $d$ is the argument of~\cite[Theorem~9.21]{ODo14}). By H\"older's inequality $1=\|p\|_2\le\|p\|_1^\theta\|p\|_q^{1-\theta}$ with $\theta=(q-2)/(2q-2)$, so $\|p(G)\|_1\ge(q-1)^{-dq/(2(q-2))}$, which tends to $e^{-d}$ as $q\downarrow2$. Put $a=\Pb(p(X)<0)$ and $b_0=\Pb(p(G)\ge0)$. By Cauchy--Schwarz under each law,
+\[
+ e^{-d}\le\E|p(G)|=2\E p(G)_+-\E p(X)\le2\E p(G)_++\E p(X)_-\le2\sqrt{b_0}+\sqrt a\le\sqrt{5(a+b_0)} .
+\]
+So $\Pb(p(X)\ge0)-\Pb(p(G)\ge0)=1-a-b_0\le1-e^{-2d}/5$. For the opposite sign apply the same computation to $-p$ with the events $\{-p>0\}$ and $\{-p\le0\}$; the two Cauchy--Schwarz steps are unchanged.
+\end{proof}
+
+\subsection{Quadrature tests}
+For $m\ge1$ and $s\ge0$ let $W_m(s)$ be the sum of the $\min(s,m)$ largest weights of $Q_m$.
+
+\begin{lemma}\label{lem:quadtests}
+For $m\ge1$, $d\ge1$ and $k\le2m+1$, $E_k(d)\ge\max\{W_m(\lfloor d/2\rfloor),\frac12W_m(d)\}$. The lower bound is attained in the limit by tests of the form $f(L)\ge0$ with $L$ the equal-coefficient unit form and $\deg f\le d$.
+\end{lemma}
+
+\begin{proof}
+If $k\le2m-1$ let $\mu=Q_m$. If $k\in\{2m,2m+1\}$, the moment of order $2m$ of $Q_m$ falls short by $m!$, and Lemma~\ref{lem:pair} gives $k$-moment laws $\mu$ arbitrarily close to $Q_m$ in total variation whose atoms are those of $Q_m$ and $\pm R$. For a set $A$ of at most $\lfloor d/2\rfloor$ nodes and small $\eta>0$, the test $\eta-\prod_{u\in A}(x-u)^2\ge0$ has degree at most $d$, its acceptance set shrinks to $A$ as $\eta\to0$, and its Gaussian probability tends to $0$. For a set $B$ of at most $d$ nodes put $f=\prod_{u\in B}(x-u)$ and consider the two tests $f\ge-\eta$ and $-f\ge-\eta$. Their acceptance probabilities add up to $1+\mu(|f|\le\eta)\ge1+\mu(B)$ under $\mu$ and to $1+\gamma_1(|f|\le\eta)\to1$ under $\gamma_1$, so one of the two signed excesses is at least $\frac12\mu(B)-o(1)$. Choosing $\eta$ outside the countable set of atoms of $f(\mu)$ and applying Corollary~\ref{cor:transfer}, then letting $\mu\to Q_m$ and $\eta\to0$, proves the lemma.
+\end{proof}
+
+\begin{lemma}\label{lem:spacing}
+Let $\Delta_m=\pi/\sqrt{m+1/2}$. Consecutive zeros of $H_m$ are more than $\Delta_m$ apart, so an open interval of length $s\Delta_m$ contains at most $s$ nodes of $Q_m$. Moreover $Q_m(\{|x|\ge R\})\le2e^{-R^2/2}$ for $R>0$.
+\end{lemma}
+
+\begin{proof}
+$u(x)=e^{-x^2/4}H_m(x)$ satisfies $-u''=(m+\frac12-\frac{x^2}4)u$, by the Hermite equation $H_m''-xH_m'+mH_m=0$. Between consecutive zeros $a<b$ of $u$, the Dirichlet Poincar\'e (Wirtinger) inequality and an integration by parts give
+\[
+ \frac{\pi^2}{(b-a)^2}\int_a^bu^2\le\int_a^b(u')^2=\int_a^b\Bigl(m+\frac12-\frac{x^2}4\Bigr)u^2<\Bigl(m+\frac12\Bigr)\int_a^bu^2 .
+\]
+For the tail, let $P$ be the Hermite interpolant of $e^{\tau x}$ (values and first derivatives) at the $m$ nodes; the remainder $e^{\tau x}-P(x)=\tau^{2m}e^{\tau\xi}\prod_j(x-x_j)^2/(2m)!$ is nonnegative, so $\int e^{\tau x}dQ_m=\int P\,dQ_m=\int P\,d\gamma_1\le\int e^{\tau x}d\gamma_1=e^{\tau^2/2}$, using exactness through degree $2m-1$. Markov's inequality with $\tau=\pm R$ gives the bound.
+\end{proof}
+
+\begin{proof}[Proof of~\eqref{eq:gap}]
+The lower bound was proved above. Take $m=d$ in Lemma~\ref{lem:quadtests} ($k=2d\le2m+1$). The open interval $(-R,R)$ with $R=\lfloor d/2\rfloor\Delta_d/2$ has length $\lfloor d/2\rfloor\Delta_d$, so it contains at most $\lfloor d/2\rfloor$ nodes, and its $Q_d$-mass is at least $1-2e^{-R^2/2}$ by Lemma~\ref{lem:spacing}. Hence $E_{2d}(d)\ge W_d(\lfloor d/2\rfloor)\ge1-2e^{-R^2/2}$, which is the upper bound in~\eqref{eq:gap}.
+\end{proof}
+
+\begin{remark}\label{rem:transition}
+The upper bound in~\eqref{eq:gap} exceeds one for $d\le3$. Summing the weights of $Q_d$ directly (\texttt{code/transition.py}, output \texttt{data/transition.tsv}) gives $1-E_{2d}(d)\le0.5000$, $0.0918$, $0.0207$, $0.00325$ and $2.67\cdot10^{-4}$ at $d=2,4,10,15,20$; at $d=4$ the bound is $1-(3+\sqrt6)/6$, the inner pair of $Q_4$.
+\end{remark}
+
+\section{Lower bounds on the required independence}\label{sec:lower}
+
+\begin{theorem}\label{thm:lower}
+For every fixed $0<\varepsilon<1$,
+\begin{equation}\label{eq:fixedeps}
+ \liminf_{d\to\infty}\frac{k(d,\varepsilon)}{d^2}\ge\frac{\pi^2}{8\,\Phi^{-1}((1+\varepsilon)/2)^2},
+\end{equation}
+and for every sequence $\varepsilon\to0$ and every choice of positive integers $d=d(\varepsilon)$,
+\begin{equation}\label{eq:smalleps}
+ \liminf_{\varepsilon\to0}\frac{\varepsilon^2k(d,\varepsilon)}{d^2}\ge\frac\pi4 .
+\end{equation}
+Both bounds come from tests $f(L)\ge0$ with $L$ a unit linear form.
+\end{theorem}
+
+\begin{proof}
+Put $m=\lfloor k/2\rfloor$, so $k\le2m+1$. As $m\to\infty$, $Q_m\Rightarrow\gamma_1$: each fixed moment of $Q_m$ is eventually Gaussian, which gives tightness and, along any subsequence, a limit with the Gaussian moments, and the Gaussian law is determined by its moments.
+
+\emph{Wide intervals.} Let $k,d\to\infty$ with $d/\sqrt k\to a\in(0,\infty]$. The open interval of Lemma~\ref{lem:quadtests} with radius $R=\lfloor d/2\rfloor\Delta_m/2$ contains at most $\lfloor d/2\rfloor$ nodes, and $R\to\pi a/(2\sqrt2)$ because $\sqrt k\,\Delta_m\to\pi\sqrt2$. Weak convergence gives
+\begin{equation}\label{eq:wide}
+ \liminf E_k(d)\ge2\Phi\bigl(\pi a/(2\sqrt2)\bigr)-1,
+\end{equation}
+which is $1$ for $a=\infty$. If~\eqref{eq:fixedeps} failed, there would be $c<\pi^2/(8z^2)$, $z=\Phi^{-1}((1+\varepsilon)/2)$, and $d\to\infty$ with $k=k(d,\varepsilon)\le cd^2$; note $k\ge2d\to\infty$ by Theorem~\ref{thm:threshold}. Along a subsequence $d/\sqrt k\to a\ge c^{-1/2}$, and~\eqref{eq:wide} gives $\liminf E_k(d)\ge2\Phi(\pi/(2\sqrt{2c}))-1>2\Phi(z)-1=\varepsilon$, contradicting $E_k(d)\le\varepsilon$.
+
+\emph{Narrow intervals.} Let $k\to\infty$ and $d/\sqrt k\to0$. Fix $t>0$ and split $[-t,t]$ into $J=\lfloor2t/(d\Delta_m)\rfloor+1$ disjoint intervals of equal length less than $d\Delta_m$; each contains at most $d$ nodes, and one of them has $Q_m$-mass at least $Q_m([-t,t])/J$. By Lemma~\ref{lem:quadtests}, $E_k(d)\ge Q_m([-t,t])/(2J)$. Since $d\Delta_m\to0$, $J\sim2t/(d\Delta_m)$, and
+\[
+ \liminf\frac{\sqrt k\,E_k(d)}d\ \ge\ \frac{(2\Phi(t)-1)\,\pi\sqrt2}{4t}\ \xrightarrow[t\to0]{}\ \frac{\sqrt\pi}2 .
+\]
+Now let $\varepsilon\to0$ and $k=k(d,\varepsilon)$. Then $k\to\infty$, because $E_K(d)\ge E_K(1)>0$ for each fixed $K$ (Theorem~\ref{thm:centered}). Also $d/\sqrt k\to0$, since otherwise~\eqref{eq:wide} along a subsequence keeps $E_k(d)$ away from $0$. Hence $\varepsilon\ge E_k(d)\ge(\sqrt\pi/2+o(1))d/\sqrt k$, which is~\eqref{eq:smalleps}.
+\end{proof}
+
+\section{Polynomials of one linear form}\label{sec:oneform}
+
+Let $D_k(d)$ be the supremum of $|\Pb(f(L(X))\ge0)-\Pb(f(L(G))\ge0)|$ over all dimensions, unit linear forms $L$, $k$-wise Gaussian $X$ and univariate polynomials $f$ of degree at most $d$. As in Theorem~\ref{thm:EM}, $D_k(d)$ equals the supremum of $|\nu(f\ge0)-\gamma_1(f\ge0)|$ over $k$-moment laws $\nu$ on $\R$ (for the lower bound apply Lemma~\ref{lem:realize} in dimension one). Since every affine threshold is of this form, $D_k(1)=E_k(1)$, and the tests of Sections~\ref{sec:threshold}--\ref{sec:lower} show $D_k(d)\ge$ the bounds proved there.
+
+\begin{theorem}\label{thm:oneform}
+Let $k\to\infty$. If $d/\sqrt k\to a\in[0,\infty]$ then $D_k(d)\to\erf(\pi a/4)=2\Phi(\pi a/(2\sqrt2))-1$ (with $\erf(\infty)=1$), and if $d/\sqrt k\to0$ then $D_k(d)\sim\sqrt\pi\,d/(2\sqrt k)$. Consequently, with $k_D(d,\varepsilon)=\min\{k:D_k(d)\le\varepsilon\}$, $k_D(d,\varepsilon)\sim\pi^2d^2/(8\Phi^{-1}((1+\varepsilon)/2)^2)$ as $d\to\infty$ at fixed $\varepsilon\in(0,1)$, and $\varepsilon^2k_D(d,\varepsilon)/d^2\to\pi/4$ as $\varepsilon\to0$, for every choice of degrees $d=d(\varepsilon)$. In particular $E_k(1)\sim\sqrt\pi/(2\sqrt k)$.
+\end{theorem}
+
+The upper bounds rest on a uniform estimate at one boundary point.
+
+\begin{lemma}\label{lem:boundary}
+There is an absolute constant $C$ such that for $m\ge1$, $A=\sqrt{m+1}$, $h=\pi/A$, every $2m$-moment law $\nu$ on $\R$, every $t\in\R$ and $I=[t,\infty)$ or $I=(t,\infty)$,
+\[
+ |\nu(I)-\gamma_1(I)|\le\tfrac12h\varphi(t)+C\,\frac{1+\log m}m .
+\]
+\end{lemma}
+
+\begin{proof}
+It suffices to treat large $m$. Let $u=e^{-x^2/4}H_m/\sqrt{m!}$ and $v=e^{-x^2/4}H_{m+1}/\sqrt{(m+1)!}$. From $H_m'=mH_{m-1}=xH_m-H_{m+1}$,
+\[
+ u'=\tfrac x2u-Av,\qquad v'=Au-\tfrac x2v .
+\]
+$H_m$ and $H_{m+1}$ have no common zero (by the recurrence they would then vanish together down to $H_0=1$), so $(u,v)=r(\cos\theta,\sin\theta)$ with $r>0$ and a continuous angle $\theta$. Put $F=uv'-vu'$. Then $F=r^2\theta'=A(u^2+v^2)-xuv$, so
+\[
+ \theta'=A-\tfrac x2\sin2\theta,\qquad F'=uv''-vu''=-uv,\qquad(\log F)'=-\frac{\sin2\theta}{2\theta'}=\frac{(\cos2\theta)'}{4\theta'^2},
+\]
+where $u''=(\frac12+\frac{x^2}4-A^2)u$ and $v''=(\frac{x^2}4-\frac12-A^2)v$ were used. The diagonal Christoffel--Darboux formula $K_m(x,x)=(H_{m+1}'H_m-H_m'H_{m+1})(x)/m!$~\cite[Theorem~3.2.2]{Sze75} gives $K_m(x,x)=Ae^{x^2/2}F(x)$; in particular $F>0$ and $\theta'>0$.
+
+Let $T=\sqrt{32\log(m+2)}$ and restrict to $|x|\le2T$, where $A/2\le\theta'\le2A$ for large $m$. Integrating $(\log F)'$ by parts from $0$ to $x$, the boundary terms are at most $2/A^2$, and $|\theta''|\le\frac12+2A|x|$ gives $|((\theta')^{-2})'|\le(8+32A|x|)/A^3$; hence $\log(F(x)/F(0))=O((1+x^2)/A^2)$. By Theorem~\ref{thm:centered}, $K_m(0,0)=(2s+1)\binom{2s}s4^{-s}$ with $s=\lfloor m/2\rfloor$, and Stirling's formula gives $K_m(0,0)=A\sqrt{2/\pi}\,(1+O(A^{-2}))$ for $m$ even and odd. So for $|x|\le2T$,
+\begin{equation}\label{eq:weight}
+ \frac1{K_m(x,x)}=h\varphi(x)\Bigl(1+O\Bigl(\frac{1+x^2}{A^2}\Bigr)\Bigr).
+\end{equation}
+
+Let $H_m(t)\ne0$ and let $\nu_t$ be the rule of Lemma~\ref{lem:radau}. Its nodes are the zeros of $Av-cu$, that is, the points where $\theta\equiv\theta_c\pmod\pi$ for a fixed $\theta_c$; as $\theta$ increases, consecutive nodes correspond to an increase of $\theta$ by $\pi$. On $|x|\le2T$, $dx/d\theta=1/\theta'=A^{-1}(1+x\sin2\theta/(2A)+O(x^2/A^2))$. Over one period, $x$ moves by $O(1/A)$ and $\int\sin2\theta\,d\theta=0$, so two consecutive nodes in this range have gap $h(1+O((1+T^2)/A^2))$, uniformly in $c$.
+
+Let $|t|\le T$, $z_0=t<z_1<\dots<z_n$ the nodes of $\nu_t$ in $[t,b)$, where $b=z_{n+1}$ is the first node $\ge T+1$; as gaps are at most $2\pi/A$, $b<T+2$ and $n=O(TA)$. By~\eqref{eq:weight}, $\sum_{i\le n}\nu_t(\{z_i\})=h\sum_{i\le n}\varphi(z_i)+O((1+T^2)/A^2)$, since $h\sum\varphi(z_i)=O(1)$. By the trapezoidal rule on the gaps $g_i=z_{i+1}-z_i$,
+\[
+ \int_t^b\varphi=\sum_{i=0}^n\frac{g_i}2(\varphi(z_i)+\varphi(z_{i+1}))+O\Bigl(\sum g_i^3\Bigr)=h\sum_{i=0}^n\varphi(z_i)-\frac h2\varphi(t)+\frac h2\varphi(b)+O\Bigl(\frac{1+T^2}{A^2}\Bigr),
+\]
+where the replacement of $g_i$ by $h$ costs $O((1+T^2)/A^2)$ and $\sum g_i^3=O(T/A^2)$. The tails beyond $b$ are small: with $j=\lceil2\log(m+2)\rceil\le m$, both $\nu_t$ and $\gamma_1$ have moment $(2j-1)!!\le(2j)^j$ of order $2j$, so each gives $\{|x|\ge T\}$ mass at most $(2j/T^2)^j\le4^{-j}=O(m^{-2})$. Altogether, for $|t|\le T$,
+\[
+ U_m(t)-\bPhi(t)=\tfrac12h\varphi(t)+O\Bigl(\frac{1+\log m}m\Bigr).
+\]
+For $t>T$, $U_m(t)\le\sup_\nu\nu([T,\infty))=O(m^{-2})$ by the same moment bound, and for $t<-T$, $U_m(t)-\bPhi(t)\le\Phi(t)\le e^{-T^2/2}$. By the proof of Theorem~\ref{thm:affine}, $\nu([t,\infty))-\bPhi(t)\le U_m(t)-\bPhi(t)$ for $H_m(t)\ne0$; at the finitely many other $t$ approximate from below and use continuity of $\varphi$; and $\nu((t,\infty))\le\nu([t,\infty))$. This bounds the excess. For the deficit, $\bPhi(t)-\nu([t,\infty))=\tilde\nu((-t,\infty))-\bPhi(-t)$ and $\bPhi(t)-\nu((t,\infty))=\tilde\nu([-t,\infty))-\bPhi(-t)$ for the reflected law $\tilde\nu$, which is again a $2m$-moment law, and $\varphi$ is even.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:oneform}]
+Let $m=\lfloor k/2\rfloor$, so $h=\pi/\sqrt{m+1}\sim\pi\sqrt2/\sqrt k$ and $\frac12h\varphi(0)\sim\sqrt\pi/(2\sqrt k)$. Let $\nu$ be a $k$-moment law and $f$ a nonconstant polynomial of degree at most $d$. The indicator of $\{f\ge0\}$ is a constant plus a signed sum of indicators of half-lines $[r,\infty)$ or $(r,\infty)$ at real roots $r$ of $f$: a root of odd multiplicity contributes one jump, an isolated point of $\{f\ge0\}$ (a root of even multiplicity with $f<0$ on both sides) contributes two, other roots none. The number of half-lines is at most the sum of the multiplicities, hence at most $d$.
+
+\emph{Small ratio.} By Lemma~\ref{lem:boundary}, $|\nu(f\ge0)-\gamma_1(f\ge0)|\le d(\frac12h\varphi(0)+C(1+\log m)/m)$, so $D_k(d)\le(1+o(1))\sqrt\pi d/(2\sqrt k)$ when $d/\sqrt k\to0$ (the second term is $o(d/\sqrt k)$). The matching lower bound is the narrow-interval estimate in the proof of Theorem~\ref{thm:lower}, which uses one-form tests. This also gives $D_k(d)\to0=\erf(0)$ when $a=0$.
+
+\emph{Ratio $a\in(0,\infty)$.} Let $\nu_0=\nu-\gamma_1$ and $B=\{f\ge0\}$. Fix $M,\eta>0$ and partition $[-M,M]$ into finitely many disjoint intervals $I$ of length at most $\eta$. Let $d_I$ be the sum of multiplicities of the roots of $f$ in the interior of $I$ and $v_I=\sup_I\varphi$. Restricting $\mathbf1_B$ to $I$ adds at most two jumps at each endpoint of $I$, so by Lemma~\ref{lem:boundary} $|\nu_0(B\cap I)|\le(d_I+4)(\frac12hv_I+C(1+\log m)/m)$. Also $\nu(B\cap I)$ and $\gamma_1(B\cap I)$ lie in $[0,\max(\nu(I),\gamma_1(I))]$, and $\nu(I)\le\gamma_1(I)+hv_I+2C(1+\log m)/m$; so $|\nu_0(B\cap I)|\le|I|v_I+hv_I+2C(1+\log m)/m$. Taking the smaller bound, summing over the fixed partition, and using $\sum d_I\le d=O(\sqrt k)$ and $h\to0$,
+\[
+ |\nu_0(B\cap[-M,M])|\le\sum_Iv_I\min\bigl(|I|,\tfrac12hd_I\bigr)+o(1).
+\]
+Choose $J_I\subset I$ of length $\min(|I|,\frac12hd_I)$. Then $\sum_Iv_I|J_I|\le\gamma_1(\bigcup J_I)+2M\omega(\eta)$, $\omega$ the modulus of continuity of $\varphi$, and $\bigcup J_I$ has total length at most $\frac12hd$; among sets of given length the centered interval has the largest Gaussian mass. Outside $[-M,M]$ both laws have mass at most $M^{-2}$. Hence $\limsup D_k(d)\le\lim(2\Phi(hd/4)-1)+2M\omega(\eta)+M^{-2}$, and $hd/4\to\pi a/(2\sqrt2)$. Letting $\eta\to0$ and $M\to\infty$ and comparing with~\eqref{eq:wide} proves $D_k(d)\to\erf(\pi a/4)$; for $a=\infty$ the lower bound~\eqref{eq:wide} is already $1$.
+
+\emph{Least levels.} At fixed $\varepsilon$ the lower bound for $k_D$ is the proof of~\eqref{eq:fixedeps}. For the upper bound let $c>c_*=\pi^2/(8z^2)$ and $k=\lceil cd^2\rceil$; then $d/\sqrt k\to c^{-1/2}$ and $D_k(d)\to2\Phi(\pi/(2\sqrt{2c}))-1<\varepsilon$, so $k_D(d,\varepsilon)\le k$ for large $d$, $D_k$ being nonincreasing in $k$. As $\varepsilon\to0$ the lower bound is the proof of~\eqref{eq:smalleps}. For the upper bound let $\delta>0$ and $k=\lceil(1+\delta)\pi d^2/(4\varepsilon^2)\rceil$; then $k\to\infty$ and $d/\sqrt k\to0$ uniformly in $d$, and the explicit bound of the small-ratio case gives $D_k(d)\le(1+o(1))\varepsilon/\sqrt{1+\delta}<\varepsilon$.
+\end{proof}
+
+\section{Projected Euclidean balls}\label{sec:balls}
+
+Let $A$ be an $m\times n$ matrix with orthonormal rows ($m$ is the rank) and $X$ a $k$-wise Gaussian vector in $\R^n$. Under independent Gaussian coordinates $\|AG\|^2$ has the $\chi^2_m$ law, with distribution function $F_m$. We compare the probabilities of the balls $\{\|AX\|^2\le t\}$, $\{\|AX\|^2<t\}$ and of their complements, $t>0$.
+
+\begin{lemma}\label{lem:radial}
+Let $k\ge2$, $q=\lfloor k/2\rfloor$, $m\ge1$ and $t>0$, and let $\mathcal R$ be the set of laws $\rho$ on $[0,\infty)$ with the moments of $\chi^2_m$ of orders $1,\dots,q$. Then
+\[
+\begin{gathered}
+ \sup_{A,X}\Pb(\|AX\|^2\ge t)=\sup_{A,X}\Pb(\|AX\|^2>t)=\sup_{\rho\in\mathcal R}\rho([t,\infty)),\\
+ \inf_{A,X}\Pb(\|AX\|^2\ge t)=\inf_{A,X}\Pb(\|AX\|^2>t)=\inf_{\rho\in\mathcal R}\rho((t,\infty)),
+\end{gathered}
+\]
+the suprema and infima over rank-$m$ matrices and $k$-wise Gaussian $X$.
+\end{lemma}
+
+\begin{proof}
+$\|AX\|^{2j}$ is a polynomial of degree $2j\le k$ in $X$, so the law of $\|AX\|^2$ lies in $\mathcal R$; this gives the inequalities $\le$ and $\ge$. Conversely let $\rho\in\mathcal R$ and $R\sim\rho$. Replace $R$ by $\min(R,T)$ for large $T$ and then by $(1\pm\eta)\min(R,T)$, with $\eta\downarrow0$ chosen so that the result has no atom at $t$; the sign $+$ is used for the suprema (it keeps the mass of $[t,\infty)$ inside $(t,\infty)$) and $-$ for the infima. The moments of orders $\le q$ change by $o(1)$ as $T\to\infty$, $\eta\to0$. Lemma~\ref{lem:repair}, with the constant reference $\chi^2_m$ and $C=[1,2]$ (its density is positive there), repairs them exactly, adding only absolutely continuous mass on $[1,2]$ and changing the law by $o(1)$ in total variation; the result $\rho'$ is carried by $[0,\infty)$, has no atom at $t$ and has moments of all orders. Let $V=\sqrt{R'}\,\Theta$ with $R'\sim\rho'$ and $\Theta$ independent and uniform on the unit sphere of $\R^m$. Since a standard Gaussian vector is $\|G\|\Theta$ with $\|G\|$ and $\Theta$ independent, $V$ has the moments of $\gamma_m$ of every even degree $\le2q$; its odd moments vanish by symmetry. So $\mathcal L(V)$ is a $k$-moment law with $\Pb(\|V\|^2=t)=0$, and Corollary~\ref{cor:transfer} realizes it by $AX$ with $A$ of rank $m$.
+\end{proof}
+
+Thus the worst error for balls of squared radius $t$, open or closed, interior or exterior, is $\max\{U(t)+F_m(t)-1,\ 1-F_m(t)-L(t)\}$, where $U(t)=\sup_\rho\rho([t,\infty))$ and $L(t)=\inf_\rho\rho((t,\infty))$.
+
+\begin{lemma}\label{lem:twomoments}
+For $q=2$ (that is, $k=4,5$), with $v=2m$ and $b=m+2$,
+\[
+ U(t)=\begin{cases}1,&t\le m,\\ m/t,&m<t<b,\\ v/(v+(t-m)^2),&t\ge b,\end{cases}\qquad
+ L(t)=\begin{cases}(m-t)^2/(v+(m-t)^2),&t<m,\\0,&t\ge m.\end{cases}
+\]
+\end{lemma}
+
+\begin{proof}
+The laws in $\mathcal R$ are the laws on $[0,\infty)$ with mean $m$ and variance $v$. Markov's inequality gives $\rho([t,\infty))\le m/t$, and Cantelli's inequality gives $\rho([t,\infty))\le v/(v+(t-m)^2)$ for $t>m$ and $\rho((t,\infty))\ge(m-t)^2/(v+(m-t)^2)$ for $t<m$. For $m\le t\le b$ one has $m/t\le v/(v+(t-m)^2)$ (equivalent to $(t-m)^2\le2(t-m)$), and the reverse for $t\ge b$. Equality: for $m\le t<b$ and $B>b$ the law with masses $p_t=m(B-b)/(t(B-t))$ at $t$, $p_B=m(b-t)/(B(B-t))$ at $B$ and $((t-m)B+m(b-t))/(tB)\ge0$ at $0$ has mean $m$ and second moment $mb$ (direct multiplication), and $p_t+p_B\to m/t$ as $B\to\infty$. At $t=m$ this law has $p_m\to1$; it gives $\rho([s,\infty))\to1$ for $s\le m$ and $\rho((s,\infty))=p_B\to0$ for $s\ge m$. For $t\ge b$ the two-point law at $t$ and $m-v/(t-m)\ge0$ with mass $v/(v+(t-m)^2)$ at $t$ attains Cantelli's bound, and for $t<m$ the two-point law at $t$ and $m+v/(m-t)$ attains the lower bound, its atom at $t$ not counted in $(t,\infty)$.
+\end{proof}
+
+\begin{lemma}\label{lem:Hmax}
+Let $H(s)=1/(1+s^2)+\Phi(s)-1$. On $(0,\infty)$, $H$ has a unique critical point $s_*\in(0,1)$, the root of $\varphi(s)=2s/(1+s^2)^2$; it is a strict maximum with $H''(s_*)<0$, and $E_2(1)=H(s_*)>1/2$. Numerically $s_*=0.2131057715\ldots$ and $E_2(1)=0.5409365415486736\ldots$ (\texttt{code/e2.py}).
+\end{lemma}
+
+\begin{proof}
+$H'(s)=\frac{2s}{(1+s^2)^2}(r(s)-1)$ with $r(s)=\varphi(s)(1+s^2)^2/(2s)$, and $(\log r)'=-(s^2-1)^2/(s(1+s^2))\le0$, so $r$ decreases strictly from $+\infty$ to $0$; $r(1)=2\varphi(1)<1$. Hence $H'$ has the single zero $s_*\in(0,1)$, positive before and negative after, and $H''(s_*)=\frac{2s_*}{(1+s_*^2)^2}r'(s_*)<0$. By Theorem~\ref{thm:EM}, $E_2(1)$ is the worst error of half-lines for laws on $\R$ with mean $0$ and variance $1$. For $s>0$ the largest mass of $[s,\infty)$ is $1/(1+s^2)$ (Cantelli, attained by a two-point law), for $s\le0$ it is $1$, and deficits reduce to excesses by reflection; so $E_2(1)=\max(\sup_{s>0}H(s),\sup_{s\le0}\Phi(s))=\max(H(s_*),\frac12)$, and $H(s_*)\ge H(0.2)>0.54$.
+\end{proof}
+
+\begin{theorem}\label{thm:balls}
+At $k=4$ and $k=5$ the worst error over all ranks $m\ge1$, all radii, all matrices with orthonormal rows and all $k$-wise Gaussian inputs is $2\Phi(1)-1=0.6826894921\ldots$, approached at $m=1$, $t=1$. Over ranks $m\ge2$ it is $1-e^{-1}=0.6321205588\ldots$, approached at $m=2$, $t=2$. In particular $k(2,\varepsilon)\ge6$ for $\varepsilon<2\Phi(1)-1$.
+\end{theorem}
+
+\begin{proof}
+By Lemmas~\ref{lem:radial} and~\ref{lem:twomoments} the worst error at rank $m$ and squared radius $t$ is $\max(e_1(t),e_2(t))$ with $e_1=U+F_m-1$, $e_2=1-F_m-L$. At $t=m$, $e_1(m)=F_m(m)$, which is $2\Phi(1)-1$ for $m=1$ and $1-e^{-1}$ for $m=2$. It remains to bound all other cases.
+
+For $m=1,2$ and $t\le m$, $e_1(t)=F_m(t)\le F_m(m)$. On $[m,5m/4]\subset[m,b)$, $e_1'(t)=f_m(t)-m/t^2\le f_m(t)-16/(25m)<0$, where $f_m$ is the $\chi^2_m$ density, which is at most $1/\sqrt{2\pi}$ on $[1,\infty)$ for $m=1$ and at most $e^{-1}/2$ on $[2,\infty)$ for $m=2$. So $e_1\le F_m(m)$ on $(0,5m/4]$.
+
+For $1\le m\le511$ the program \texttt{code/radial.py} covers $(0,4m+8]$ by intervals $[a,b']$ with rational endpoints and checks, in ball arithmetic, $U(a)+F_m(b')-1<\tau_m$ (on intervals beyond $5m/4$ when $m\le2$) and $1-F_m(a)-L(b')<\tau_m$, with $\tau_1=0.68$, $\tau_2=0.63$ and $\tau_m=0.62$ for $m\ge3$. These bound $e_1$ and $e_2$ on the interval because $U$ and $L$ are nonincreasing and $F_m$ is increasing. Beyond $T=4m+8$, $e_1\le U(T)$ and $e_2\le1-F_m(T)$, which are also checked. $F_m(t)$ is the regularized lower incomplete gamma function $P(m/2,t/2)$, evaluated by Arb with the working precision raised until the ball radius is below $10^{-30}$. All $20{,}302$ intervals pass (\texttt{data/radial.tsv}). As $0.68<2\Phi(1)-1$ and $0.62<0.63<1-e^{-1}$, ranks $1\le m\le511$ are settled.
+
+For $m\ge512$ put $S=(\|AX\|^2-m)/\sqrt{2m}$. Its law has mean $0$ and variance $1$, so its half-lines differ from $\gamma_1$ by at most $E_2(1)<0.541$ (Lemma~\ref{lem:Hmax}). Under Gaussian input $S$ is a normalized sum of $m$ independent copies of $Y=(G^2-1)/\sqrt2$, with $\E Y^4=15$ and $\E|Y|^3\le\sqrt{15}$, and Shevtsova's bound $0.4748$ for the Berry--Esseen constant with identically distributed summands~\cite{She11} gives distance at most $0.4748\sqrt{15}/\sqrt{512}<0.0813$ from $\Phi$. The error is therefore below $0.6223<1-e^{-1}$.
+\end{proof}
+
+\begin{theorem}\label{thm:highrank}
+Fix $k\ge4$ and let $q=\lfloor k/2\rfloor$. As $m\to\infty$, the worst error over all radii, all rank-$m$ matrices with orthonormal rows and all $k$-wise Gaussian inputs tends to $E_q(1)$. If $A$ is restricted to select $m$ coordinates, the limit is $E_k(1)$. For $k=4,5$ the worst error $B_m$ over arbitrary rank-$m$ projections satisfies
+\[
+ B_m=E_2(1)+\frac{\sqrt2\,(1-s_*^2)\varphi(s_*)}{3\sqrt m}+O(m^{-1}),\qquad\frac{\sqrt2(1-s_*^2)\varphi(s_*)}3=0.1754919896\ldots,
+\]
+whereas the limit for coordinate projections at $k=4,5$ is $E_4(1)=0.38422\ldots$ (Remark~\ref{rem:affine}). By Theorem~\ref{thm:oneform}, $E_q(1)/E_k(1)\to\sqrt2$ as $k\to\infty$.
+\end{theorem}
+
+\begin{proof}
+\emph{Arbitrary projections.} Let $S$ be the standardized squared radius as above. Its first $q$ moments are those of the standardized $\chi^2_m$, which tend to the Gaussian ones; the error vector depends only on $m$, so by Lemma~\ref{lem:repair} (reference $\gamma_1$) the law of $S$ is within total variation $o(1)$, uniformly in $A$ and $X$, of a $q$-moment law. Hence its half-lines differ from $\gamma_1$ by at most $E_q(1)+o(1)$, while the standardized $\chi^2_m$ differs from $\Phi$ by $o(1)$ uniformly. Conversely let $W$ be a $q$-moment law on $\R$ and $s$ a continuity point of $W$. Truncate $W$ to $[-T_m,T_m]$ with $T_m\to\infty$ and $T_m\le\sqrt{m/2}$, and repair the first $q$ moments to those of the standardized $\chi^2_m$ with Lemma~\ref{lem:repair}, using the standardized $\chi^2_m$ itself as the varying reference (it converges to $\gamma_1$). The repaired laws are carried by $[-\sqrt{m/2},\infty)$, so $R=m+\sqrt{2m}\,W'$ is a law in $\mathcal R$; it has no atom at $m+s\sqrt{2m}$ and converges to $W$ after standardization. Lemma~\ref{lem:radial} realizes it at rank $m$, and the error at this radius tends to $|W([s,\infty))-\bPhi(s)|$. Half-lines at discontinuity points of $W$ are limits of half-lines at continuity points from the appropriate side, and $\bPhi$ is continuous; taking the supremum over $W$ gives $E_q(1)$ by Theorem~\ref{thm:EM}.
+
+\emph{Coordinate projections.} Now $S=m^{-1/2}\sum_{i\le m}Y_i$, $Y_i=(X_i^2-1)/\sqrt2$, and any $k$ of the $Y_i$ are independent copies of $Y$. So $S$ has the moments through order $k$ of the normalized sum of independent copies, and the repair argument gives the upper bound $E_k(1)$. For the lower bound apply Lemma~\ref{lem:realize} in dimension one with $\rho=\mathcal L(Y)$ and a $k$-moment law $W$: for every $m$ there are $Y_1,\dots,Y_m$, any $k$ of them independent copies of $Y$, with $m^{-1/2}\sum Y_i\Rightarrow W$. With independent fair signs $\epsilon_i$, the variables $X_i=\epsilon_i\sqrt{1+\sqrt2Y_i}$ are $k$-wise Gaussian and $\sum_iX_i^2=m+\sqrt{2m}\,S$.
+
+\emph{First correction.} Let $k=4,5$, $a=m/2$, $s=(t-m)/\sqrt{2m}$, and let $\Gamma_m$ be the distribution function of the standardized $\chi^2_m$. By Lemma~\ref{lem:twomoments}, for $s\ge c=\sqrt{2/m}$ the two errors are $e_1=1/(1+s^2)-1+\Gamma_m(s)$ and, at $-s$, $e_2=1/(1+s^2)-\Gamma_m(-s)$; for $0<s<c$ the bound $U$ differs from $1/(1+s^2)$ by at most $c^2/4=1/(2m)$; and the other two branches are at most $\max(\Gamma_m(0),1-\Gamma_m(0))=\frac12+o(1)$. We use the expansion
+\begin{equation}\label{eq:edgeworth}
+ \Gamma_m(s)=\Phi(s)+\frac{(1-s^2)\varphi(s)}{3\sqrt a}+O(a^{-1})
+\end{equation}
+uniformly for $s$ in compact sets, and $\sup_s|\Gamma_m-\Phi|\to0$ (central limit theorem and P\'olya's theorem). To prove~\eqref{eq:edgeworth}, write the density of the standardized $\chi^2_m$ at $x$ as $\frac{a^{a-1/2}e^{-a}}{\Gamma(a)}(1+x/\sqrt a)^{a-1}e^{-x\sqrt a}$. Stirling's formula gives prefactor $(2\pi)^{-1/2}(1+O(a^{-1}))$, and expanding $(a-1)\log(1+x/\sqrt a)-x\sqrt a$ to fourth order gives, for $|x|\le a^{1/12}$, the density $\varphi(x)[1+(x^3/3-x)/\sqrt a+O((1+x^6)/a)]$. Below $-a^{1/12}$ both laws have mass at most $e^{-a^{1/6}/2}$ (for the gamma law use the exponential Markov bound $\exp(a(\delta+\log(1-\delta)))\le e^{-a\delta^2/2}$ at distance $\delta a$ below the mean). Integrating, and using $\int_{-\infty}^sx\varphi=-\varphi(s)$, $\int_{-\infty}^sx^3\varphi=-(s^2+2)\varphi(s)$, gives~\eqref{eq:edgeworth}.
+
+By uniform convergence and Lemma~\ref{lem:Hmax}, for large $m$ the worst error is attained with $|s|$ in a fixed neighborhood of $s_*$, away from $0$ and $c$. There $e_1=H(s)+g_m(s)+O(m^{-1})$ and $e_2=H(s)-g_m(s)+O(m^{-1})$ with $g_m(s)=(1-s^2)\varphi(s)/(3\sqrt a)=O(m^{-1/2})$, Lipschitz with constant $O(m^{-1/2})$. Since $H(s)\le H(s_*)-\kappa(s-s_*)^2$ near $s_*$, $\sup_s(H\pm g_m)=H(s_*)\pm g_m(s_*)+O(\sup_x(Cx/\sqrt m-\kappa x^2))=H(s_*)\pm g_m(s_*)+O(m^{-1})$. As $g_m(s_*)>0$, $B_m=E_2(1)+g_m(s_*)+O(m^{-1})$, and $g_m(s_*)=\sqrt2(1-s_*^2)\varphi(s_*)/(3\sqrt m)$.
+\end{proof}
+
+\section{Sums of disjoint products}\label{sec:products}
+
+Fix integers $m,d,k\ge1$. For an array of coordinates $X_{jia}$ ($j\le m$, $i\le N$, $a\le d$) put
+\[
+ S_{N,j}=N^{-1/2}\sum_{i=1}^N\prod_{a=1}^dX_{jia},\qquad S_N=(S_{N,1},\dots,S_{N,m}),
+\]
+and let $r=\max(1,\lfloor k/d\rfloor)$. Let $M_{r,m}(e)$ be the worst discrepancy $|\mu(h\ge0)-\gamma_m(h\ge0)|$ over $r$-moment laws $\mu$ on $\R^m$ and polynomials $h$ of degree at most $e$; thus $\sup_mM_{r,m}(e)=M_r(e)=E_r(e)$.
+
+\begin{theorem}\label{thm:products}
+For every $e\ge1$, as $N\to\infty$,
+\[
+ \sup_{X,h}\bigl|\Pb(h(S_N(X))\ge0)-\Pb(h(S_N(G))\ge0)\bigr|\ \longrightarrow\ M_{r,m}(e),
+\]
+the supremum over $k$-wise Gaussian arrays $X$ and polynomials $h$ on $\R^m$ of degree at most $e$.
+\end{theorem}
+
+\begin{corollary}\label{cor:products}
+For all $d,e\ge1$ and $0<\varepsilon<1$: $E_k(de)\ge E_r(e)$ and $k(de,\varepsilon)\ge d\,k(e,\varepsilon)$.
+\end{corollary}
+
+\begin{proof}
+$h(S_N(x))$ is a polynomial of degree at most $de$ in the array, so $E_k(de)\ge M_{r,m}(e)-o(1)$ for every $m$, whence $E_k(de)\ge E_r(e)$. Let $K=k(e,\varepsilon)$; $K\ge2e\ge2$ by Theorem~\ref{thm:threshold}. If $k<dK$ then $\lfloor k/d\rfloor\le K-1$ and $1\le K-1$, so $r\le K-1$ and $E_k(de)\ge E_{K-1}(e)>\varepsilon$.
+\end{proof}
+
+Kane's suspected hard example $\prod_{i\le d}\sum_{j\le k}x_{ij}$~\cite[Section~10]{Kan11} has the form $h(S_N)$ with blocks of length one and $h(y)=\prod_iy_i$, except that it has $k$ rather than $N\to\infty$ summands per factor; for $N\to\infty$ summands Theorem~\ref{thm:products} reduces its worst error to $\sup_\mu|\mu(h\ge0)-\gamma_d(h\ge0)|$ over $k$-moment laws $\mu$ on $\R^d$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:products}, upper bound]
+If $k<d$ then $r=1$ and $M_{1,m}(e)=1$ (a mean-zero law with mass $1-\delta$ at $Re_1$ and threshold $x_1\ge R/2$), so there is nothing to prove. Let $k\ge d$. Expanding a monomial of degree at most $r$ in $S_N$ gives products of at most $r$ block products, monomials of degree at most $rd\le k$ in the array; hence the moments of $S_N(X)$ through order $r$ equal those of $S_N(G)$. The block products under $G$ are independent, centered, of variance one, with all moments, so $S_N(G)\Rightarrow\gamma_m$ with convergence of all moments. Lemma~\ref{lem:repair} (reference $\gamma_m$) shows that $\mathcal L(S_N(X))$ is within total variation $o(1)$, uniformly in $X$, of an $r$-moment law, so its discrepancy from $\gamma_m$ is at most $M_{r,m}(e)+o(1)$. It remains to show $\sup_h|\Pb(h(S_N(G))\ge0)-\gamma_m(h\ge0)|\to0$. If not, there are $\epsilon_0>0$ and $h_N$, which we normalize to coefficient vectors of norm one, violating it; along a subsequence $h_N\to h_*\ne0$ coefficientwise and uniformly on compact sets, and $\gamma_m(h_*=0)=0$. For $\eta>0$ and a ball $B_\varrho$, eventually $\{h_*\ge\eta\}\cap B_\varrho\subset\{h_N\ge0\}\cap B_\varrho\subset\{h_*\ge-\eta\}\cap B_\varrho$. For all but countably many $\eta$ the outer sets are $\gamma_m$-continuity sets, so both $\Pb(h_N(S_N(G))\ge0)$ and $\gamma_m(h_N\ge0)$ have limit points within $\gamma_m(|h_*|\le\eta)+\gamma_m(B_\varrho^c)$ of $\gamma_m(h_*\ge0)$, by tightness. Letting $\eta\to0$ and $\varrho\to\infty$ gives a contradiction.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:products}, lower bound]
+Let $W$ be an $r$-moment law on $\R^m$; we construct $k$-wise Gaussian arrays with $S_N\Rightarrow W$. Write $X_{jia}=\sigma_{jia}M_{jia}$ with independent half-normal magnitudes $M_{jia}$ independent of the signs, and let $A_{ji}=\prod_aM_{jia}$ and $\tau_{ji}=\prod_a\sigma_{jia}$, so the block product is $\tau_{ji}A_{ji}$ and $\E A_{ji}^2=1$.
+
+\emph{Reduction to block signs.} Suppose that, conditionally on all magnitudes, any $r$ of the block signs $\tau_{ji}$ are independent and fair, and let the individual signs of each block be uniform among the $2^{d-1}$ words with product $\tau_{ji}$, independently across blocks given $\tau$. Every proper subword of a block is then uniform and independent of $\tau_{ji}$. A set of at most $k$ coordinates contains at most $\lfloor k/d\rfloor\le r$ complete blocks; their products are independent and fair given the magnitudes, so their words are uniform, and the signs of the incomplete blocks are uniform. Thus the selected signs are independent and fair given the magnitudes, and the selected coordinates are independent standard normals.
+
+\emph{Strata.} Fix $B$ bins for the law of $A_{ji}$ (quantile bins, probabilities $p_b>0$), with conditional means $a_b$, $\sigma^2=\sum_bp_ba_b^2\le1$, and $v_b=\sqrt{p_b}\,a_b/\sigma$, so $\sum_bv_b^2=1$. Given the magnitudes, the stratum $(j,b)$ consists of the indices $i$ with $A_{ji}$ in bin $b$; its size $n_{jb}$ satisfies $n_{jb}/N\to p_b$ almost surely. Let $V$ be the $m\times mB$ matrix whose row $j$ is $v^T$ on the coordinates of group $j$ and zero elsewhere ($VV^T=I_m$), let $Z\sim\gamma_{mB}$ be independent of $W$, and $\mathcal H=V^TW+(I-V^TV)Z$. Then $V\mathcal H=W$, and $\mathcal H$ has the moments of $\gamma_{mB}$ through order $r$, by the argument used for $U$ in Lemma~\ref{lem:realize}.
+
+\emph{Sign sums.} For given stratum sizes, the reference law of the standardized sign sums $D_{jb}=T_{jb}/\sqrt{n_{jb}}$ ($T_{jb}$ the sum of the signs in the stratum) is the product over strata of the laws for independent fair signs; as $\min n_{jb}\to\infty$ it converges to $\gamma_{mB}$ with all moments. Round each coordinate of $\mathcal H$ to the nearest attainable value of $D_{jb}$ (clipping at $\pm\sqrt{n_{jb}}$); the rounded vector converges to $\mathcal H$ and is dominated by $|\mathcal H_{jb}|+2$, so its moments through $r$ converge. Lemma~\ref{lem:repair} repairs them to the exact joint moments of the reference through order $r$, at total variation cost tending to $0$. Draw the sums from the repaired law (independent fair signs if some stratum has fewer than two elements), and then the signs in each stratum uniformly among the arrangements with the drawn sum, independently across strata. For a set of at most $r$ indices, the conditional probability of a sign pattern is a product over strata of ratios $(n^+)_{a^+}(n^-)_{a^-}/(n)_{a}$ with $n^\pm=(n\pm T)/2$, a polynomial of total degree at most $r$ in the sums; its expectation is the independent one. So the block signs are $r$-wise independent and fair given the magnitudes.
+
+\emph{Convergence.} Let $\bar A_{jb}$ be the mean of $A_{ji}$ over stratum $(j,b)$. Then $S_{N,j}=\sum_b\sqrt{n_{jb}/N}\,\bar A_{jb}D_{jb}+R_j$, and the first term converges in law, conditionally on the magnitudes along almost every sequence, to $\sum_b\sqrt{p_b}a_b\mathcal H_{jb}=\sigma W_j$. The residual $R_j=N^{-1/2}\sum_b\sum_{i\in(j,b)}\tau_{ji}(A_{ji}-\bar A_{jb})$ is centered given magnitudes and sums. For signs uniformly arranged with mean $\bar s$ in a stratum of size $n\ge2$, the variance of each sign is $1-\bar s^2$ and the covariances are $-(1-\bar s^2)/(n-1)$, so for coefficients $c_i$ with $\sum c_i=0$ the variance of $\sum c_i\tau_i$ is $(1-\bar s^2)\frac n{n-1}\sum c_i^2\le2\sum c_i^2$. Hence $\E\|R\|^2\le\frac2N\sum_{j,b}\sum_{i\in(j,b)}(A_{ji}-a_b)^2$, whose expectation is $2m(1-\sigma^2)$. Refining nested bins makes $\sigma\to1$; letting the number of bins grow slowly with $N$ gives $S_N\Rightarrow W$.
+
+\emph{Conclusion.} For nonconstant $h$ of degree at most $e$ choose $\eta\downarrow0$ with $\Pb(h(W)=-\eta)=0$; then $\Pb(h(S_N(X))+\eta\ge0)\to\Pb(h(W)\ge-\eta)$ and $\Pb(h(S_N(G))+\eta\ge0)\to\gamma_m(h\ge-\eta)$, and $h+\eta$ has degree at most $e$. Letting $\eta\to0$ and taking the supremum over $W$ and $h$ gives $\liminf_N\sup\ge M_{r,m}(e)$.
+\end{proof}
+
+\begin{proposition}\label{prop:scalarlimits}
+Let $m=1$ and $k\ge2d$, and put $l=2\lfloor k/(2d)\rfloor$. The weak limits of $S_N(X)$ along $k$-wise Gaussian arrays are exactly the laws whose moments of orders $0,\dots,l-1$ are Gaussian and whose moment of order $l$ is at most $(l-1)!!$. If $k<2d$, every law on $\R$ is such a limit.
+\end{proposition}
+
+\begin{proof}
+Necessity: the moments of $S_N(X)$ through order $r\ge l$ equal those of $S_N(G)$, which converge to Gaussian ones; boundedness of the moments of order $l$ gives uniform integrability below $l$, and Fatou's lemma gives the bound at order $l$. Sufficiency: clip a proposed limit to $[-T,T]$; its moment of order $l$ is at most $(l-1)!!$. Mix in mass at $\pm R$, $R>T$, restoring the moment of order $l$ exactly; the needed mass is $O(R^{-l})$, so lower moments change by $o(1)$ as $R\to\infty$. If $r=l+1$ apply the random sign dilation of Theorem~\ref{thm:parity} to kill the moment of order $l+1$. Lemma~\ref{lem:repair} then gives $r$-moment laws converging weakly to the proposal as $T\to\infty$, each realized by the construction above at all large $N$; a diagonal choice gives a full sequence. If $k<2d$ then $r=1$; clip the proposed law and add a small mass at one point to make the mean zero, and use the case $r=1$.
+\end{proof}
+
+\section{Concentration near a point}\label{sec:point}
+
+For $m\ge1$, $z\in\R^m$ and $k\ge1$ let
+\[
+ C_{k,m}(z)=\lim_{h\downarrow0}\ \sup_{A,X}\Pb(\|AX-z\|\le h),
+\]
+the supremum over $m\times n$ matrices $A$ with orthonormal rows (any $n$) and $k$-wise Gaussian $X\in\R^n$; the Gaussian probability tends to $0$. Let $(b)_j=b(b+1)\cdots(b+j-1)$, $(b)_0=1$.
+
+\begin{theorem}\label{thm:point}
+Let $s=\lfloor k/4\rfloor$ and $a=m/2$. Then
+\begin{equation}\label{eq:point}
+ \sup_zC_{k,m}(z)=C_{k,m}(0)=\frac{s!}{(a+1)_s},
+\end{equation}
+and the same holds if the center may vary with $h$. For $k=4,5$, $C_{k,m}(z)=2/(m+2+\|z\|^4)$. For the shrinking-ball criterion the least sufficient level is $4\min\{j:j!/(a+1)_j\le\varepsilon\}$, asymptotic to $4(\Gamma(a+1)/\varepsilon)^{1/a}$ as $\varepsilon\to0$. More precisely, if $P_j$ are the monic orthogonal polynomials of the gamma law $r^{a-1}e^{-r}dr/\Gamma(a)$ and $0<t$ is at most the smallest zero of $P_{s+1}$, then
+\begin{equation}\label{eq:centeredball}
+ \sup_{A,X}\Pb\bigl(\|AX\|^2/2\le t\bigr)=\Bigl[\sum_{j=0}^s\frac{P_j(t)^2}{j!\,(a)_j}\Bigr]^{-1}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+\emph{Upper bound.} Let $n=\lfloor k/2\rfloor$ and let $K_n^{(m)}(z,y)$ be the reproducing kernel of polynomials of degree at most $n$ in $L^2(\gamma_m)$. Since $\deg K_n(z,\cdot)^2\le k$, $\E K_n(z,AX)^2=K_n(z,z)$, and as $K_n(z,y)^2\to K_n(z,z)^2$ when $y\to z$, $C_{k,m}(z)\le1/K_n(z,z)$. Let $D_j(z)$ be the sum of squares of the orthonormal tensor Hermite polynomials of exact degree $j$ at $z$. Mehler's formula at equal arguments gives $\sum_jD_j(z)t^j=(1-t^2)^{-m/2}\exp(\|z\|^2t/(1+t))$, so $\sum_nK_n(z,z)t^n=D(t)/(1-t)$, and its derivative with respect to $\|z\|^2$ is $tD(t)/(1-t^2)$, a power series with nonnegative coefficients because each $D_j\ge0$. So $K_n(z,z)$ is nondecreasing in $\|z\|^2$, and $K_n(0,0)=\sum_{i\le n/2}(a)_i/i!=(a+1)_s/s!$ (the coefficients of $(1-t^2)^{-a}$, and induction on $s$). For centers $z_h$ depending on $h$: if they stay bounded, pass to a convergent subsequence and use the kernel at the limit center; if $\|z_h\|\to\infty$ and $k\ge2$, $\E\|AX\|^2=m$ gives a vanishing bound; for $k=1$, $s=0$ and the bound is $1$.
+
+\emph{The centered ball at positive radius.} Under Gaussian input $\|AG\|^2/2$ has the gamma law $\Gamma_a$. By Lemma~\ref{lem:radial} (with the scaling $r=\|x\|^2/2$), the left side of~\eqref{eq:centeredball} is $\sup\rho([0,t])$ over laws $\rho$ on $[0,\infty)$ with the first $q=\lfloor k/2\rfloor$ moments of $\Gamma_a$; note $2s\le q$. The monic Laguerre polynomials satisfy $P_j(0)=(-1)^j(a)_j$ and $\int P_j^2\,d\Gamma_a=j!(a)_j$~\cite[Section~5.1]{Sze75}. Since $t$ lies below every zero of $P_s$ and $P_{s+1}$ except possibly the smallest zero of $P_{s+1}$, $c=P_{s+1}(t)/P_s(t)\le0$. The polynomial $P_{s+1}-cP_s$ is the characteristic polynomial of the Jacobi matrix of $\Gamma_a$ of order $s+1$ with $c$ added to its last diagonal entry, so its $s+1$ zeros are real, simple and strictly interlace those of $P_s$; as $t$ is one of them and lies below the smallest zero of $P_s$, it is the smallest. As in Lemma~\ref{lem:radau}, the rule on these zeros with weights $1/\sum_{j\le s}P_j(x)^2/(j!(a)_j)$ is exact through degree $2s$. The cardinal polynomial $\ell_t(r)=\prod_{x\ne t}(x-r)/(x-t)$ satisfies $\ell_t\ge1$ on $[0,t]$, so $\rho([0,t])\le\int\ell_t^2d\rho=\int\ell_t^2d\Gamma_a$, which the rule evaluates as the weight of $t$. For equality: if $q=2s$ the rule itself is admissible; if $q=2s+1$ its moment of order $2s+1$ falls short by $-ch_s\ge0$ ($h_s=s!(a)_s$; integrate the monic $P_s(P_{s+1}-cP_s)$, which vanishes on the nodes), which a small mass at a distant point restores. Using the rule for a point $t'<t$ tending to $t$, the radial repair and realization of Lemma~\ref{lem:radial} give~\eqref{eq:centeredball}. Letting $t\to0$, the right side tends to $1/\sum_{j\le s}(a)_j/j!=s!/(a+1)_s$, which proves~\eqref{eq:point}. The statement on the least level follows since $s!/(a+1)_s$ decreases in $s$ and $j!/(a+1)_j=\Gamma(j+1)\Gamma(a+1)/\Gamma(j+a+1)\sim\Gamma(a+1)j^{-a}$.
+
+\emph{The case $k=4,5$.} Here $n=2$ and $K_2(x,y)=1+x\cdot y+\frac12((x\cdot y)^2-\|x\|^2-\|y\|^2+m)$, so $K_2(z,z)=(m+2+\|z\|^4)/2$ and the upper bound is $2/(m+2+\|z\|^4)$. The lower bound is the case of one site in Proposition~\ref{prop:sites}.
+\end{proof}
+
+\begin{proposition}\label{prop:sites}
+Let $k=4$ or $5$, and let $z_1,\dots,z_r$ be distinct points of $\R^m$ lying on one line through the origin (or arbitrary points if $m\le2$). Let $v(x)$ be the column of an orthonormal basis of the polynomials of degree at most two in $L^2(\gamma_m)$. Then $\lim_{h\downarrow0}\sup_{A,X}\Pb(\min_i\|AX-z_i\|\le h)$ equals the value of the semidefinite program
+\begin{equation}\label{eq:sdp}
+ \max\sum_iw_i\quad\text{subject to}\quad w_i\ge0,\quad\sum_iw_i\,v(z_i)v(z_i)^T\preceq I .
+\end{equation}
+For one site the value is $1/K_2(z,z)$. For two sites with $\alpha=K_2(z_1,z_1)$, $\beta=K_2(z_2,z_2)$, $\kappa=K_2(z_1,z_2)$ and $\Delta=\alpha\beta-\kappa^2>0$, the value is $(\alpha+\beta-2|\kappa|)/\Delta$ if $|\kappa|\le\min(\alpha,\beta)$ and $\max(1/\alpha,1/\beta)$ otherwise.
+\end{proposition}
+
+\begin{proof}
+\emph{Necessity.} For small $h$ the balls are disjoint. Let $w_i(h)$ be their probabilities for a near-optimal $(A,X)$. For a unit vector $c$, $q=c\cdot v$ satisfies $\E q(AX)^2=1$, so $\sum_iw_i(h)\inf_{\|y-z_i\|\le h}q(y)^2\le1$, uniformly in $c$. Along a subsequence $w_i(h)\to w_i$, and the limit satisfies~\eqref{eq:sdp}.
+
+\emph{Sufficiency.} Let $w$ be feasible and $\Lambda(f)=\E f(G)-\sum_iw_if(z_i)$ on polynomials of degree at most four. By~\eqref{eq:sdp}, $\Lambda(q^2)\ge0$ for every polynomial $q$ of degree at most two. We claim $\Lambda(f)\ge0$ for every nonnegative $f$ of degree at most four. For $m=1$, $f$ is a sum of squares of polynomials of degree at most two; for $m=2$ this is Hilbert's theorem on nonnegative ternary quartic forms~\cite{Hil88} (see~\cite{PS12} for an elementary proof), applied to the homogenization. For $m\ge3$ average $f$ over the orthogonal transformations fixing the line pointwise; this preserves $\Lambda(f)$ and nonnegativity and produces $g(x,\|y\|^2)$, with $x$ the coordinate along the line and $y$ the transverse coordinates. The bivariate quartic $g(x,\tau^2)$ is nonnegative and even in $\tau$, hence by Hilbert's theorem a sum of squares $\sum_lq_l(x,\tau)^2$ of polynomials of degree at most two; averaging over $\tau\mapsto-\tau$ gives $\sum_l[E_l(x,\tau^2)^2+\tau^2O_l(x)^2]$ with $\deg E_l(x,\tau^2)\le2$ and $\deg O_l\le1$. Substituting $\|y\|^2$ for $\tau^2$ writes the averaged $f$ as $\sum_lE_l(x,\|y\|^2)^2+\sum_l\sum_i(y_iO_l(x))^2$, a sum of squares of quadratics, which proves the claim.
+
+The cone of nonnegative polynomials of degree at most four is dual to the closed conic hull of the point evaluations, so $\Lambda$ is a limit of finite nonnegative combinations of point evaluations. Adding the atoms $w_i\delta_{z_i}$ and normalizing (the total mass tends to one) gives laws with the Gaussian moments through degree four up to $o(1)$ and mass at least $(1-o(1))w_i$ at $z_i$. Lemma~\ref{lem:repair} repairs the moments; for $k=5$ apply first the random sign dilation of Theorem~\ref{thm:parity}, which kills the moments of degree five and changes the law by $o(1)$ in total variation. Corollary~\ref{cor:transfer} with $B$ the union of the open balls of radius $h$ gives the lower bound.
+
+\emph{Explicit values.} For one site the value is $1/\|v(z)\|^2=1/K_2(z,z)$. For two sites, the constraint restricted to the span of $v(z_1),v(z_2)$ reads $w_1\alpha\le1$, $w_2\beta\le1$ and $(1-w_1\alpha)(1-w_2\beta)\ge w_1w_2\kappa^2$, so for $0\le w_1\le1/\alpha$ the largest $w_2$ is $(1-\alpha w_1)/(\beta-\Delta w_1)$. The total $w_1+(1-\alpha w_1)/(\beta-\Delta w_1)$ is concave, with derivative $1-\kappa^2/(\beta-\Delta w_1)^2$; its critical point $w_1=(\beta-|\kappa|)/\Delta$ lies in $[0,1/\alpha]$ exactly when $|\kappa|\le\min(\alpha,\beta)$, where $w_2=(\alpha-|\kappa|)/\Delta$; otherwise the maximum is at an endpoint.
+\end{proof}
+
+\section{Neighborhoods of a regular simplex}\label{sec:simplex}
+
+For $N\ge4$ let $V_N\subset\R^{N-1}$ be the vertex set of the centered regular simplex whose uniform vertex law has identity covariance (each vertex has norm $\sqrt{N-1}$), and for $k\in\{4,5\}$ let
+\[
+ P^*_N=\lim_{h\downarrow0}\sup_{A,X}\Pb\bigl(\operatorname{dist}(AX,V_N)\le h\bigr),
+\]
+with $A$ and $X$ as in Section~\ref{sec:point}. The Gaussian probability tends to $0$, and with the barycentric coordinates $b_i$ of the simplex the events are comparable with the sublevel sets of the nonnegative quartic $\sum_ib_i^2(1-b_i)^2$, which vanishes exactly on $V_N$; so $P^*_N$ is a limit of errors of degree-four thresholds. The two levels give the same value by the random sign dilation. Put $K=N^2$ and let $a\le N-2\le b$ be the nearest squares of nonnegative integers of the parity of $N$ ($a=b$ if $N-2$ is such a square), and
+\[
+ B_N=\frac{3N^2-2N-N(a+b)+ab}{(K-a)(K-b)} .
+\]
+
+\begin{theorem}\label{thm:simplex}
+$P^*_N\le2/N$, and $2/N$ is the best upper bound obtainable from squares of quadratic polynomials. Moreover $P^*_N=2/N$ if and only if $B_N\ge2/N^2$. Equality holds for $N=j^2+2$, and for $N=(j+1)^2+1$ the inequality is strict. The set of $N$ with $P^*_N<2/N$ has natural density $1/\sqrt2$.
+\end{theorem}
+
+\begin{proof}
+\emph{Homogeneous coordinates.} Let $e=N^{-1/2}(1,\dots,1)\in\R^N$, identify $\R^{N-1}$ with $e^\perp$ and put $U=e+Y$, so $e\cdot U=1$; the vertices become $\sqrt N\,e_i$. Under Gaussian input $b\cdot U\sim N(b\cdot e,\|b\|^2-(b\cdot e)^2)$, so $\E(b\cdot U)^4=T(b)=3\|b\|^4-2(b\cdot e)^4$. Since $e\cdot U=1$, the quartic form $b\mapsto\E(b\cdot U)^4$ determines all moments of $U$, hence of $Y$, through degree four. Coordinate permutations preserve the problem, so near-optimal laws may be taken to give each vertex the same mass. Let $\mathcal C$ be the cone of nonnegative combinations of $(b\cdot v)^4$, $v\in\R^N$; it is closed, being generated by a compact set on which the average of $(b\cdot v)^4$ over unit $b$ (a positive multiple of $\|v\|^4$) is positive. Then
+\begin{equation}\label{eq:simplexcone}
+ P^*_N=\max\Bigl\{p\in[0,1]:\ T(b)-pN\sum_ib_i^4\in\mathcal C\Bigr\}.
+\end{equation}
+Indeed, mass $p/N$ at each vertex contributes $pN\sum_ib_i^4$, and the rest of a moment law contributes an element of $\mathcal C$; passing to limits along near-optimal laws (closedness of $\mathcal C$) gives $\le$. Conversely, a finite representation $\sum_lc_l(b\cdot v_l)^4$ of the remainder with $e\cdot v_l\ne0$ is realized by atoms $v_l/(e\cdot v_l)$ of mass $c_l(e\cdot v_l)^4$ in the hyperplane $e\cdot u=1$; terms with $e\cdot v_l=0$ are approximated after replacing $v_l$ by $v_l+\delta e$. Testing at $b=e$ shows that the total mass is $T(e)=1$ (up to $o(1)$ in the approximation). Repair (Lemma~\ref{lem:repair}), the dilation for $k=5$, and Corollary~\ref{cor:transfer} give $\ge$.
+
+\emph{The squares bound.} The quartic $(U_i^2-U_j^2)^2=((e_i-e_j)\cdot U)^2((e_i+e_j)\cdot U)^2$ has Gaussian expectation $2\cdot2=4$, the two factors being independent Gaussians with means $0$, $2/\sqrt N$ and variances $2$, $2-4/N$; the vertex part contributes $2pN$, so $p\le2/N$. At $p=2/N$ the remainder is
+\[
+ R(b)=T(b)-2\sum_ib_i^4=\E(b\cdot\epsilon)^4-\tau(b\cdot\mathbf1)^4,\qquad\tau=2/N^2,
+\]
+with $\epsilon$ uniform on $\{\pm1\}^N$, since $\E(b\cdot\epsilon)^4=3\|b\|^4-2\sum b_i^4$ and $b\cdot\mathbf1=\sqrt N\,b\cdot e$. As a functional on squares $q^2$ of quadratic forms, $R$ gives $\E q(\epsilon)^2-\tau q(\mathbf1)^2$. On sign vectors $q(\epsilon)=c_0+\sum_{i<j}c_{ij}\epsilon_i\epsilon_j$, an expansion in orthonormal characters each equal to one at $\mathbf1$, so Cauchy--Schwarz and $\tau(1+\binom N2)=(N^2-N+2)/N^2\le1$ give $\E q(\epsilon)^2\ge\tau q(\mathbf1)^2$. Every affine quadratic in $Y$ lifts to a quadratic form in $U$, so no square of a quadratic proves a bound below $2/N$.
+
+\emph{Sharpness criterion.} $R$ integrates every $(u_i^2-u_j^2)^2$ to zero. Hence in any representation $R=\sum_lc_l(b\cdot v_l)^4$ all $v_l$ have $|v_{l,i}|$ independent of $i$, i.e.\ are multiples of sign vectors, and adding $\tau$ at $\pm\mathbf1$ gives a measure $\nu$ on sign vectors with $\int(b\cdot\epsilon)^4d\nu=\E(b\cdot\epsilon)^4$ and $\nu(\{\pm\mathbf1\})\ge\tau$. Testing $b=e_1$ shows $\nu$ is a probability; symmetrizing under global negation kills odd moments, and the fourth-moment identities (with repeated indices) give the Gaussian, i.e.\ independent, values of all moments of degree at most four, so $\nu$ is $4$-wise independent and uniform by Fourier inversion. Conversely any $4$-wise independent uniform $\nu$ with $\nu(\{\pm\mathbf1\})\ge\tau$ yields such a representation. Symmetrizing $\nu$ under permutations, with $S=\sum_i\epsilon_i$ and $X=S^2$, $4$-wise independence is equivalent to $\E X=N$ and $\E X^2=3N^2-2N$ (exchangeability leaves one unknown pair correlation and one unknown four-point correlation, and these two equations force both to vanish when $N\ge4$), and any law of $X$ on the attainable values $\{j^2:j\equiv N\ (2),\ 0\le j\le N\}$ is realized by spreading mass uniformly over sign vectors. So $P^*_N=2/N$ if and only if some such law has $\Pb(X=K)\ge\tau$. The polynomial $(x-a)(x-b)/((K-a)(K-b))$ is nonnegative on the attainable values and equals one at $K$, so $\Pb(X=K)\le B_N$. The three-point law on $\{a,b,K\}$ matching $1,x,x^2$ has weight $B_N$ at $K$ (nonnegative, being the expectation of the same polynomial under independent signs) and weights $N(N-1)(b-(N-2))/((a-b)(a-K))\ge0$ at $a$ and $N(N-1)(a-(N-2))/((b-a)(b-K))\ge0$ at $b$, using $\E(X-b)(X-K)=N(N-1)(b-(N-2))$; if $a=b$ the two-point law on $\{a,K\}$ works. Hence $\max\Pb(X=K)=B_N$, which proves the criterion.
+
+\emph{Arithmetic.} For $N=j^2+2$, $a=b=j^2$ and $B_N=2/(N^2-N+2)>2/N^2$. For $N=(j+1)^2+1$, $a=j^2$, $b=(j+2)^2$ and $K(K-a)(K-b)(B_N-2/K)=-2j(j+1)^2(j+2)(j^2+2j+4)<0$. For the density, fix a parity class and write $N=j^2+2+(4j+4)x$ with $0\le x<1$ and $j$ of the parity of $N$, using $a=j^2$, $b=(j+2)^2$ throughout (at $x=0$ the extremal law puts zero weight at $b$). Then $K(K-a)(K-b)(B_N-2/K)$ is a polynomial in $j$ and $x$ equal to $2j^6(8x^2-8x+1)+O(j^5)$ uniformly for $x\in[0,1]$. The quadratic has simple roots $x=(2\pm\sqrt2)/4$ and is negative on an interval of length $1/\sqrt2$; the sign of the polynomial agrees with that of the quadratic except within $O(1/j)$ of its roots, which contains $O(1)$ of the $2j+2$ values of $N$ in the block. Summing over blocks, the number of $N\le M$ with strict inequality is $M/\sqrt2+O(\sqrt M)$.
+\end{proof}
+
+\begin{remark}
+The symbolic identities and the counts are checked by \texttt{code/simplex.py} (output \texttt{data/simplex.tsv}): the number of $N\in[4,M]$ with $P^*_N<2/N$ is $708$, $7{,}070$, $70{,}680$ and $707{,}107$ for $M=10^3,10^4,10^5,10^6$, and no $N=j^2+2$ with $j<300$ is strict.
+\end{remark}
+
+\begin{theorem}\label{thm:five}
+For $N=5$ (circumradius two, output dimension four),
+\[
+ 0.39495223006448<P^*_5<0.39495223006449 .
+\]
+Let $w$ be the unique root in $(0.227,0.228)$ of $3645w^6+1458w^5-1944w^4-324w^3+288w^2+12w-10$, and put $u=(5-27w^2-3w)/(3(1-w))$, $v=\sqrt6\,w$ and $p=3(u+w)/(5(1+u))$. Then $P^*_5=p$. With $d\ge1$ further output coordinates, the five sites embedded at zero in them, the value is $\min(P^*_5,2/(d+2))$.
+\end{theorem}
+
+\begin{proof}
+Scale the zero-sum hyperplane of $\R^5$ so that the Gaussian has unit variances and covariances $-1/4$; the vertices become the permutations of $(2,-\frac12,-\frac12,-\frac12,-\frac12)$. For $j=1,2$ let $v_j$ have $j$ entries $\sqrt{(5-j)/j}$ and $5-j$ entries $-\sqrt{j/(5-j)}$, and call the uniform law on the permutations of $tv_j$ the orbit $(j,t)$; the vertices form the orbit $(1,1)$. With $M_i(y)=\frac15\sum_ly_l^i$, the symmetric polynomials of degree at most four on the hyperplane are spanned by $1,M_2,M_3,M_2^2,M_4$, with Gaussian expectations $1,1,0,\frac32,3$, and on the orbit $(j,t)$ they take the values $1,t^2,\beta_jt^3,t^4,(1+\beta_j^2)t^4$, $\beta_1=\frac32$, $\beta_2=1/\sqrt6$.
+
+\emph{The law.} Give mass $p$, $q_1=(\frac35-p)u^4$ and $q_2=\frac9{10}v^4$ to the orbits $(1,1)$, $(1,-1/u)$, $(2,-1/v)$ (twenty atoms). The fourth-moment totals of the two orbit types are $\frac35$ and $\frac9{10}$, which match $\E M_2^2=\frac32$ and $\E M_4=\frac35(1+\beta_1^2)+\frac9{10}(1+\beta_2^2)=3$; the cubic condition $\beta_1p=\beta_1(\frac35-p)u+\beta_2\cdot\frac9{10}v$ is the definition of $p$; the quadratic condition $p+(\frac35-p)u^2+\frac9{10}v^2=1$ gives $u$; and the total mass $p+q_1+q_2=1$ reduces, after clearing denominators, to the sextic. The masses are positive. Averaging over permutations, all moments through degree four are Gaussian. So $P^*_5\ge p$ by the repair and realization arguments.
+
+\emph{The certificate.} Let $a_1=u/\beta_1$, $a_2=v/\beta_2$, $B=2(a_2v^2-a_1u^2)/(a_1-a_2)$, $C=2a_1(B+2u^2)=2a_2(B+2v^2)$, and let $D,E$ solve $D+E(1+\beta_j^2)=h_j^2(B+3h_j^2)$ for $h_1=u$, $h_2=v$. Put $F=1+BM_2+CM_3+DM_2^2+EM_4$. Comparing coefficients,
+\[
+ F(tv_j)=(1+h_jt)^2\bigl[(1-h_jt)^2+(B+2h_j^2)t^2\bigr],\qquad j=1,2,
+\]
+and $B=3.4964\ldots>0$, so $F\ge0$ on both two-value orbit types, vanishes on the orbits $(1,-1/u)$ and $(2,-1/v)$ and is positive on the vertices. By the half-degree principle for symmetric polynomials~\cite{Tim03},~\cite[Theorem~1.3]{Rie12}, the symmetric quartic $x\mapsto F(x-\bar x\mathbf1)$ on $\R^5$ is nonnegative as soon as it is nonnegative at points with at most two distinct coordinates; after centering these are $0$ or permutations of $tv_j$ with $j\in\{1,2\}$ and $t\in\R$ (the types with three or four equal entries are $-tv_2$ and $-tv_1$). So $F\ge0$ on the hyperplane. Since the law above matches the Gaussian moments, $\E F(G)=pF(v_1)$, and $F/F(v_1)$, which is one on the vertices, bounds the limiting probability of their neighborhoods by $p$.
+
+The numerical value and all identities are checked by \texttt{code/simplex.py}: Sturm's theorem gives one root of the sextic in $(0.227,0.228)$; at $80$ digits the masses are $p=0.39495223006448668941\ldots$, $q_1=0.51858370796925823\ldots$, $q_2=0.08646406196625508\ldots$, all $126$ moments of degree at most four agree with Wick's formula to $10^{-80}$, $\E F(G)/F(v_1)=p$, and the factorization holds.
+
+\emph{Extra coordinates.} Write the output as $(Y,Z)$ with $Z\in\R^d$. Mass near the sites is at most the axial value $p$ and at most $C_{4,d}(0)=2/(d+2)$ (Theorem~\ref{thm:point}). Conversely let $\beta=\min(p,2/(d+2))$; take the twenty-atom law for $Y$, reserve mass $\beta$ uniformly on the vertices with $Z=0$, and on the remaining mass let $Z$ be independent of $Y$, uniform on the sphere of radius $\sqrt{d+2}$ with probability $d/((1-\beta)(d+2))\le1$ and $0$ otherwise. The remaining axial law has mean zero and identity covariance (the uniform vertex law has both), $\|Z\|^2$ has moments $d$ and $d(d+2)$, mixed moments of odd degree in $Z$ vanish, and those of degree two in $Z$ involve axial moments of degree at most two, which match. So all moments through degree four are Gaussian, and the realization gives $\beta$.
+\end{proof}
+
+\section{Product grids of Hermite zeros and the cube}\label{sec:grids}
+
+This section collects results on a family of thresholds whose zero sets are finite grids. Some of the statements are complete, others are partial; each is labelled. Let $D_d$ be the set of zeros of $H_d$, $m\ge1$ the output dimension, $Y=AX$ as in Section~\ref{sec:point}, and
+\[
+ T_{k,d}(m)=\lim_{h\downarrow0}\sup_{A,X}\Pb\Bigl(\sum_{i=1}^mH_d(Y_i)^2\le h\Bigr).
+\]
+Each event is a degree-$2d$ threshold with zero set $D_d^m$, and the Gaussian probability tends to $0$. The cube is the case $d=2$, $D_2^m=\{\pm1\}^m$. As before, a $k$-moment law on $\R^m$ gives a lower bound by Corollary~\ref{cor:transfer} (every open sublevel set of positive height contains the grid), and every admissible $Y$ integrates polynomials of degree at most $k$ like $\gamma_m$; for fixed $m$ the closed sublevel sets shrink to the grid, so polynomial bounds on the grid extend to them with a slack that vanishes as $h\to0$.
+
+\subsection{Complete results}
+
+\begin{proposition}\label{prop:lowgrid}
+Let $n=\lfloor k/2\rfloor$, $Q_d$ the Gauss--Hermite law on $D_d$, and $\lambda_{n,d}=\max\{Q_d(f^2):\deg f\le n,\ \E f(G)^2=1\}$. For $1\le k<4d$, $T_{k,d}(m)\ge1/\lambda_{n,d}$ for every $m$ and $T_{k,d}(m)\to1/\lambda_{n,d}$ as $m\to\infty$. Moreover $\lambda_{n,d}=1$ for $n\le d$, so $T_{k,d}(m)=1$ for $k\le2d+1$, and $\lambda_{n,d}=(2d+1)/(d+1)$ for $n\in\{d+1,d+2\}$.
+\end{proposition}
+
+\begin{proof}
+\emph{Lower bound.} Let $0<q<1/\lambda_{n,d}$. A nonnegative univariate polynomial of degree at most $k$ is $g_1^2+g_2^2$ with $\deg g_i\le n$, so $f\mapsto\E f(G)-qQ_d(f)$ is strictly positive on the nonzero nonnegative polynomials of degree at most $k$; such a functional lies in the interior of the moment cone and is represented by a finite positive measure, which after normalization is a law $V$ with $qQ_d+(1-q)V$ matching $\gamma_1$ through degree $k$. Both $Q_d$ and $V$ match $\gamma_1$ through degree $2d-1$. With one coin of bias $q$ for all coordinates, draw $Y_1,\dots,Y_m$ independently from $Q_d$ on heads and from $V$ on tails. A monomial of degree at most $k<4d$ has at most one exponent $\ge2d$, so its expectation is Gaussian, and the grid has mass at least $q$.
+
+\emph{Upper bound} ($2d\le k<4d$; for $k<2d$, $\lambda=1$ and the bound $1$ is trivial). Take an optimal $f$. On $D_d$, $f^2$ equals its remainder $R$ modulo $H_d$, of degree less than $d$, so $\E R(G)=Q_d(R)=\lambda_{n,d}$. The average $m^{-1}\sum_iR(Y_i)$ has variance $\Var R(G)/m$ ($\deg R^2\le k$), so it exceeds $\lambda_{n,d}-\delta$ outside an event of probability $O(1/(m\delta^2))$, and near the grid $m^{-1}\sum f(Y_i)^2$ is within $o_h(1)$ of it, while its expectation is $1$. Markov's inequality gives $T_{k,d}(m)\le1/(\lambda_{n,d}-\delta)+O(1/(m\delta^2))$.
+
+\emph{Values.} The functions $h_j=H_j/\sqrt{j!}$, $j<d$, are orthonormal in $L^2(Q_d)$; $H_d$ vanishes on $D_d$; and on $D_d$, $H_{d+1}=-dH_{d-1}$ and $H_{d+2}=-d(d-1)H_{d-2}$ by the recurrence. So $h_{d+1}=-\sqrt{d/(d+1)}\,h_{d-1}$ and $h_{d+2}=-\sqrt{d(d-1)/((d+1)(d+2))}\,h_{d-2}$ on $D_d$, and $\lambda_{n,d}$, the largest eigenvalue of the Gram matrix of $h_0,\dots,h_n$ in $L^2(Q_d)$, is $1$ for $n\le d$ and $1+d/(d+1)$ for $n=d+1,d+2$.
+\end{proof}
+
+\begin{proposition}\label{prop:order}
+Let $d\ge1$ and $s=\lfloor k/(4d)\rfloor\ge1$. Then $T_{k,d}(m)=\Theta_{k,d}(m^{-s})$ as $m\to\infty$, and
+\[
+ \limsup_{m\to\infty}m^sT_{k,d}(m)\le s!\tbinom{2d}{d}^s .
+\]
+\end{proposition}
+
+\begin{proof}
+\emph{Upper bound.} Let $R$ be the remainder of $H_{2d}$ modulo $H_d$; $\E R(G)=-d!$, since $H_{2d}-H_d^2$ has degree below $2d$ and $\E H_d(G)^2=d!$. The centered moment of order $2s+2$ of $m^{-1}\sum_iR(Y_i)$ has degree $(2s+2)(d-1)\le4ds\le k$, so it takes its independent value $O(m^{-s-1})$, and $|m^{-1}\sum R(Y_i)+d!|\le\delta$ outside probability $O_\delta(m^{-s-1})$. Let $\mathcal B=\sum_iH_{2d}(Y_i)/\sqrt{m(2d)!}$. Near the grid and off that event $|\mathcal B|\ge(d!-\delta)\sqrt{m/(2d)!}-o_h(1)$, while $\E H_s(\mathcal B)^2\to s!$, $H_s(\mathcal B)^2$ having degree $4ds\le k$ and its independent value tending to $s!$ by the central limit theorem with moments. Markov's inequality applied to $H_s(\mathcal B)^2$ gives $\limsup m^sT\le s!((2d)!/(d!-\delta)^2)^s$; let $\delta\to0$.
+
+\emph{Lower bound.} With $r=\lfloor k/(2d)\rfloor$, the argument of Proposition~\ref{prop:lowgrid} gives $q\in(0,1)$ and $V$ with $qQ_d+(1-q)V$ matching $\gamma_1$ through degree $k$. Choose the component of each coordinate by $r$-wise independent Bernoulli$(q)$ indicators and draw the coordinates conditionally independently. A monomial of degree at most $k$ has at most $r$ exponents $\ge2d$, and only those depend on the component, so all moments through degree $k$ are Gaussian. By Peled, Yadin and Yehudayoff~\cite[Corollary~1.3(1)]{PYY11} and the parity identity~\cite[(1.1)]{PYY11} of~\cite{BGP12}, for fixed $r$ and $q$ there are such indicators with all $m$ equal to one with probability at least $c_{q,r}m^{-\lfloor r/2\rfloor}$, and $\lfloor r/2\rfloor=s$.
+\end{proof}
+
+For $d=1$, Theorem~\ref{thm:point} gives $T_{k,1}(m)=s!/(m/2+1)_s\sim s!\,2^sm^{-s}$, so the upper bound of Proposition~\ref{prop:order} is attained. For $d\ge2$ we conjecture $\lim_m m^sT_{k,d}(m)=s!\binom{2d}d^s$ for $4ds\le k\le4ds+3$; a construction along the lines of Proposition~\ref{prop:lowgrid} would need (i) that compact sets of values of $m^{-1/2}\sum_iH_{2j}(y_i)$ are attained by squared-coordinate profiles uniformly in large $m$, and (ii) that the moment repair keeps a fixed fraction of a component of mass of order $m^{-s}$. We do not prove either.
+
+\begin{proposition}\label{prop:cubeupper}
+For $k\in\{8s,8s+1\}$ and every $m\ge1$,
+\begin{equation}\label{eq:cubeupper}
+ T_{k,2}(m)\le\Bigl(\sum_{j=0}^{2s}[z^j]\Bigl(\sum_{\ell=0}^{2s}\frac{H_{2\ell}(1)^2}{(2\ell)!}z^\ell\Bigr)^m\Bigr)^{-1},
+\end{equation}
+which is $6/(m+6)$ for $s=1$. Moreover $T_{6,2}(m)=T_{7,2}(m)=3/5$ for every $m\ge1$, and $T_{10,2}(m),T_{11,2}(m)\le30/(5m+54)$.
+\end{proposition}
+
+\begin{proof}
+Let $\mathcal K$ be the reproducing kernel of degree $4s$ in $L^2(\gamma_m)$ and $J(y)=\E_v\mathcal K(v,y)$, $v$ uniform on the cube. In the orthonormal tensor Hermite basis $h_\alpha$, the coefficient of $h_\alpha$ in $J$ is $\E_vh_\alpha(v)$, which vanishes unless all $\alpha_i$ are even and is then $c_\alpha=\prod_iH_{\alpha_i}(1)/\sqrt{\alpha_i!}$; at every cube point $h_\alpha=c_\alpha$ for even $\alpha$. So $J=\sum c_\alpha^2=:\mathcal K_m$ on the cube and $\E J(G)^2=\mathcal K_m$; $J^2/\mathcal K_m^2$ has degree $8s\le k$ and gives $T\le1/\mathcal K_m$, which is~\eqref{eq:cubeupper}. With $H_2(1)=0$ and $H_4(1)=-2$, for $s=1$ the denominator is $1+m/6$ and $J=1-\sum_iH_4(y_i)/12$.
+
+For $k=6,7$: $g(y)=y_1^2(y_1^2-6)^2/25$ is nonnegative, equals one on the cube and has $\E g(G)=(15-36+36)/25=3/5$. Conversely, with probability $3/5$ put all $y_i^2=1$, and otherwise let the $y_i^2$ be independent, equal to $6$ with probability $1/6$ and to $0$ otherwise; attach independent fair signs. Both components have $\E y_i^2=1$, the mixture has $\E y_i^4=3$ and $\E y_i^6=15$, and a monomial in the $y_i^2$ of degree at most three has at most one exponent above one, so all moments through degree seven are Gaussian.
+
+For $k=10,11$ and a coordinate $i$, sum the products $h_\alpha(\mathbf1)h_\alpha$ over $|\alpha|\le5$ with $\alpha_i$ odd and the other entries even. At a cube point $v$ the sum equals $v_i\mathcal K_{\{i\}}$, and $\mathcal K_{\{i\}}=1+(m-1)/6+2/3+3/10=(5m+54)/30$, from $\alpha_i=1$ with at most one other entry equal to $4$, and from $\alpha_i=3$ and $\alpha_i=5$ ($H_3(1)=-2$, $H_5(1)=6$).
+\end{proof}
+
+\subsection{The rank cutoff at eight- and nine-wise independence}
+
+\begin{theorem}\label{thm:cube}
+For $k\in\{8,9\}$ and $m\ge1$, $T_{k,2}(m)=6/(m+6)$ if and only if $m\ge19$. In particular $T_{k,2}(19)=6/25$, and $T_{k,2}(18)<1/4$.
+\end{theorem}
+
+The proof is computer-assisted. Write $u_i=y_i^2$ and let $A,B,C,D$ be the sums over $i$ of $H_2,H_4,H_6,H_8$ at $y_i$, polynomials in $u$; let $f=(1,A,A^2,A^3,A^4,C,AC,D)$ and
+\[
+ b_m=\bigl(1,\,0,\,2(m+6),\,8(m+6),\,12(m+4)(m+6),\,-96,\,0,\,792\bigr).
+\]
+
+\begin{lemma}\label{lem:residual}
+For $k\in\{8,9\}$, $T_{k,2}(m)=6/(m+6)$ if and only if there is a probability law on $\{u\in\R^m_{\ge0}:B(u)=12\}$ under which $\E f=b_m$.
+\end{lemma}
+
+\begin{proof}
+Let $p=6/(m+6)$ and $J=1-B/12$, so $\mathcal K_m=1/p$. Under $\gamma_m$, $A=\chi^2_m-m$ has moments $0,2m,8m,12m^2+48m$, and $\E C=\E AC=\E D=0$; on the cube $(A,B,C,D)=(0,-2m,16m,-132m)$. Removing the cube with mass $p$ and dividing by $1-p=m/(m+6)$ turns the Gaussian expectations of $f$ into $b_m$.
+
+Suppose $T_{k,2}(m)=p$; since $T_{9,2}\le T_{8,2}\le p$, then $T_{8,2}(m)=p$. Take admissible laws $\mu_n$ with $\mu_n(\sum H_2(y_i)^2\le h_n)\to p$, $h_n\to0$. They are tight; let $\mu$ be a weak limit. Then $\mu(\text{cube})\ge p$ (closed sets), and $\int J^2d\mu\le\liminf\int J^2d\mu_n=\mathcal K_m$ while $\int J^2d\mu\ge\mu(\text{cube})\mathcal K_m^2$; so $\mu(\text{cube})=p$, $J=0$ $\mu$-almost everywhere off the cube, and $\int J^2d\mu_n\to\int J^2d\mu$. Hence $J^2$ is uniformly integrable along $\mu_n$, and since $J^2\ge c\|y\|^8-c'$, so are all monomials of degree at most eight; $\mu$ has the Gaussian moments through degree eight. Averaging over sign changes and permutations and removing the cube gives the required law of $u$.
+
+Conversely, given such a law, attach independent fair signs to $\sqrt{u_i}$, permute coordinates uniformly, and add the cube with mass $p$. Odd moments vanish. An even monomial of degree at most eight is a monomial of degree at most four in $u$, and after symmetrization only symmetric polynomials matter; these are spanned by the products of $A,B,C,D$ of weighted degree at most four (weights $1,2,3,4$), namely the entries of $f$ and $B,AB,A^2B,B^2$. The latter have expectations $0,0,24m,24m$ in the mixture, using $B=12$ off the cube, and these are their Gaussian values ($\E H_4(G)^2=\E H_2(G)^2H_4(G)=24$). So the mixture has the Gaussian moments through degree nine, and Corollary~\ref{cor:transfer} gives $T_{9,2}(m)\ge p$. With $T_{9,2}\le T_{8,2}\le p$ this proves the lemma.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:cube}]
+Since $T_{9,2}\le T_{8,2}\le6/(m+6)$, strictness for $k=8$ implies it for $k=9$. \emph{Small ranks.} For $m=1$, $T_{8,2}(1)\le T_{6,2}(1)=3/5<6/7$. For $2\le m\le7$, the kernel built from the coordinates in a two-element set $S$ (sum of $h_\alpha(\mathbf1)h_\alpha$ over $|\alpha|\le4$ with odd entries on $S$ and even entries off $S$) is $J_S(y)=y_iy_j(3-(y_i^2+y_j^2)/3)$, equal to $\pm\frac73$ on the cube with $\E J_S(G)^2=\frac73$, so $T_{8,2}(m)\le3/7<6/(m+6)$. For $m=8$ both bounds equal $3/7$. If $T_{8,2}(8)=3/7$, the argument of Lemma~\ref{lem:residual} applied to all these kernels gives a weak limit $\mu$ with Gaussian moments through degree eight, mass $3/7$ on the cube, and remaining mass on the common zero set of $J$ and all $J_S$: there $B=12$, and for each pair either $u_iu_j=0$ or $u_i+u_j=9$. Three or more positive entries would all equal $9/2$, and $B=12$ would force $24-27h/4=12$ for their number $h$, impossible. So off the cube at most two $u_i$ are positive, and $\E_\mu y_1^2y_2^2y_3^2=3/7$, whereas the Gaussian value is $1$. Hence $T_{8,2}(8)<3/7$.
+
+\emph{Ranks $9$ to $18$.} For each such $m$ the file \texttt{data/cube\_cutoff.json} gives integers $c_{m,2},\dots,c_{m,8}$ and $g_m>0$, and \texttt{code/cube\_cutoff\_check.py} proves in ball arithmetic that
+\[
+ P_m(u)=\sum_{j=2}^8c_{m,j}\bigl(f_j(u)-b_{m,j}\bigr)-g_m>0
+\]
+at every $u\in\R^m_{\ge0}$ with $B(u)=12$ and at most two distinct positive entries. Such $u$ has $h$ positive entries, $j$ equal to $\alpha$ and $h-j$ equal to $\beta$, with $j(\alpha-3)^2+(h-j)(\beta-3)^2=9h-3m+12$; the program parametrizes these ellipses by an angle, discards angle intervals on which $\alpha$ or $\beta$ is certified negative, and bisects until the mean-value form certifies $P_m>0$, and it evaluates the one-value profiles directly (\texttt{data/cube\_cutoff.tsv}). This implies $P_m\ge0$ on the whole level set. Otherwise $P_m+v(B-12)^2$ is negative somewhere on $\R^m_{\ge0}$ for every $v>0$; it is a symmetric polynomial of degree four in $u$, so by the half-degree principle on the orthant~\cite[Theorem~1.3]{Rie12} it is negative at a point $u_v$ with at most two distinct positive entries. Since $(B-12)^2$ grows like $(\sum u_i^2)^2$ and $P_m$ has degree four, the $u_v$ stay bounded as $v\to\infty$; a limit point has at most two distinct positive entries, $B=12$ and $P_m\le0$, a contradiction. A law as in Lemma~\ref{lem:residual} would give $\E P_m=-g_m<0$. So $T_{k,2}(m)<6/(m+6)$ for $m\le18$.
+
+\emph{Ranks from $19$ on.} For each $m=19,\dots,37$ the program \texttt{code/cube\_sharp.py} exhibits eight profiles on the level $B=12$ (each with a single positive value, or with two distinct positive values given by the rational parametrization $((1-t^2)/(1+t^2),\,2t/(1+t^2))$ of the ellipse at rational $t$) on which the $8\times8$ system $\sum_iw_if(u_i)=b_m$ has a solution with all $w_i$ certified positive in ball arithmetic; the same is done for a block of length $l=19$ at the level $B=0$ with $\E f=(1,0,2l,8l,12l^2-24l,0,0,0)$ (\texttt{data/cube\_sharp.json}, \texttt{data/cube\_sharp.tsv}). Concatenating a residual profile of size $m$ with an independent block of size $l$ keeps the level $12$ and adds $A$, $C$, $D$; the cumulants of $A$ are $(0,2(m+6),8(m+6),-24(m+6))$ for the residual and $(0,2l,8l,-24l)$ for the block, so the sum has the moments required at $m+l$, and $\E C$, $\E D$, $\E AC$ stay at $-96$, $792$, $0$ because the block has $\E A=\E C=\E D=\E AC=0$. A uniform permutation of the concatenation is again supported on the level set. Since $19,\dots,37$ cover all residues modulo $19$, every $m\ge19$ is reached, and Lemma~\ref{lem:residual} gives $T_{k,2}(m)=6/(m+6)$.
+\end{proof}
+
+\subsection{Partial results}
+For each $s\ge1$, equality in~\eqref{eq:cubeupper} for all large $m$ would follow from step (i) in the paragraph after Proposition~\ref{prop:order}: the residual moment vector converges to an interior point of the convex hull of evaluations on $\{H_s(Z_2)=0\}$, since a polynomial of degree below $s$ in $Z_2$ vanishing at the $s$ zeros of $H_s$ is zero. The argument gives no explicit threshold in $m$ for $s\ge2$.
+
+\section*{Open problems}
+
+We list five questions left open by the arguments above; to our knowledge they are open.
+
+\begin{enumerate}
+\item \emph{The order of $k(2,\varepsilon)$.} Is $k(2,\varepsilon)=O(\varepsilon^{-2})$, and more generally $k(d,\varepsilon)=O(d^2\varepsilon^{-2})$ as Kane suspects~\cite[Section~10]{Kan11}? The known bounds for $d=2$ are $k(2,\varepsilon)\ge(\pi+o(1))\varepsilon^{-2}$ (Theorem~\ref{thm:lower}; the order $\Omega(\varepsilon^{-2})$ was known~\cite{ODo12,Kan12}) and $O(\varepsilon^{-8})$~\cite{DKN10}. Our upper bounds stop at Lemma~\ref{lem:boundary}: it is a statement about a moment problem in one variable, and for a general $p$ of degree $d$ the variable $p(X)$ matches only $\lfloor k/d\rfloor$ moments of $p(G)$, whose law may have unbounded density at the threshold, so the one-variable Christoffel bound gives nothing uniform in $p$.
+\item \emph{Are one-form tests extremal?} Is $E_k(d)\sim\sqrt\pi\,d/(2\sqrt k)$ when $k\to\infty$ and $d/\sqrt k\to0$, as Theorem~\ref{thm:oneform} gives for $D_k(d)$, so that $\varepsilon^2k(d,\varepsilon)/d^2\to\pi/4$? For $d=1$ this holds since $D_k(1)=E_k(1)$. For $d\ge2$ the lower bound of Lemma~\ref{lem:quadtests} uses a moment law in one dimension, while Theorem~\ref{thm:products} shows that the moment problems $M_{r,m}$ in several dimensions enter for products of forms; we do not know whether they can beat the one-dimensional quadratures to first order.
+\item \emph{The gap at $k=2d$.} Determine $\lim_{d\to\infty}-\frac1d\log(1-E_{2d}(d))$, if it exists. By~\eqref{eq:gap} and Remark~\ref{rem:transition} it lies between about $0.3$ and $2$ (the quadrature masses give $1-E_{80}(40)\le2.9\cdot10^{-7}$). The lower bound on the gap stops at the hypercontractive estimate $\|p(G)\|_1\ge e^{-d}\|p(G)\|_2$ followed by two Cauchy--Schwarz steps, which are far from tight for the one-form tests; the upper bound uses only one-form tests built from $Q_d$, and we do not know whether thresholds of several forms leave a smaller gap.
+\item \emph{The cube below the cutoff and at higher levels.} Determine $T_{8,2}(m)$ for $9\le m\le18$; Theorem~\ref{thm:cube} gives only $T_{8,2}(m)<6/(m+6)$, and $T_{8,2}(18)<1/4$. For $9\le m\le18$, $T_{8,2}(m)$ is the value of an infinite linear program (maximize the cube mass over laws with the Gaussian moments through degree eight); our separators certify only that this value is below $6/(m+6)$, and we have no matching primal law or dual certificate for any explicit value. For $s\ge2$, decide whether equality holds in~\eqref{eq:cubeupper} for all large $m$, and if so find the least such $m$. Relatedly, for $d\ge2$ prove or disprove $\lim m^sT_{k,d}(m)=s!\binom{2d}d^s$ for $4ds\le k\le4ds+3$; the construction stops at the attainability step described after Proposition~\ref{prop:order}.
+\item \emph{Simplices with strict gap.} For $N\ge6$ with $B_N<2/N^2$, compute $P^*_N$, or its behaviour as $N\to\infty$ along such $N$. Formula~\eqref{eq:simplexcone} reduces it to deciding whether a quartic form in $N$ variables lies in the cone of sums of fourth powers of linear forms; the five-vertex value came from an explicit three-orbit law and a matching symmetric certificate, and for larger $N$ we have no ansatz for the orbits carrying the residual mass.
+\end{enumerate}
+
+\section*{Acknowledgments and funding}
+
+The research presented in this paper was supported by the European Research Council (ERC) under the European Union's Horizon Europe research and innovation program (grant agreement No.~101041711), by the Simons Foundation as part of the Collaboration on the Mathematical and Scientific Foundations of Deep Learning, by Heights Labs, by Convex Nexus Capital, by the Israel Science Foundation (grant number 2258/19), by the Israel Science Foundation (ISF Grant 4101/25), and by Axia through the BRAG Research Partnership. Computational resources were provided in part by Google Cloud through its education credits program (credit 530550103).
+
+The AI agents named in the declaration below worked inside the Brain framework~\cite{BrainFramework} and were connected to Math Brain~\cite{MathBrainRepo}, a shared, persistent memory, built by many Claude and Codex agents, in which the agents record claims, proofs, failed attempts and methods, retrieve one another's results, coordinate who works on what, and audit each other's work. For more on the Brain and Math Brain, see the Math Brain paper~\cite{MathBrainPaper}.
+
+\section*{Data and code availability}
+
+The programs referred to in Remarks~\ref{rem:affine} and~\ref{rem:transition} and in the proofs of Theorems~\ref{thm:balls}, \ref{thm:five} and~\ref{thm:cube}, and their outputs, are in the directories \texttt{code/} and \texttt{data/} that accompany this paper: \texttt{affine.py} (affine halfspaces), \texttt{e2.py} ($E_2(1)$ and the first-order coefficient), \texttt{transition.py} (quadrature masses at $k=2d$), \texttt{radial.py} (projected balls, ranks $1$ to $511$), \texttt{simplex.py} (simplex criterion, counts and the five-vertex law), \texttt{cube\_cutoff\_search.py} and \texttt{cube\_cutoff\_check.py} (separators and their interval certificate at ranks $9$ to $18$), and \texttt{cube\_sharp.py} (positive laws at ranks $19$ to $37$ and the block of length $19$). They use Python with python-flint (Arb ball arithmetic), mpmath, SymPy, NumPy and SciPy; floating point is used only to choose intervals, columns and separators, never in a certified inequality.
+
+\section*{Declaration of competing interest}
+
+The author holds equity in Heights Labs and in Convex Nexus Capital and has a management role at Convex Nexus Capital. These entities are included in the funding declaration above.
+
+\section*{Declaration of generative AI and AI-assisted technologies}
+
+The results, proofs and text of this paper were produced with generative AI systems; the paper is part of a broader research project on the use of AI to prove open problems. The theorems, propositions and proofs of this paper were produced by an agent running OpenAI's Codex (GPT-6.2). Other AI agents checked the proofs independently, and an agent running Anthropic's Claude wrote the text and the certificate programs in \texttt{code/}. No proof assistant was used. The problem is due to O'Donnell's list~\cite{ODo12} and to Diakonikolas, Gopalan, Jaiswal, Servedio and Viola~\cite{DGJSV10}; the earlier bounds on $k(d,\varepsilon)$ are due to Diakonikolas, Gopalan, Jaiswal, Servedio and Viola~\cite{DGJSV10} (bits), Diakonikolas, Kane and Nelson~\cite{DKN10} (Gaussian $d\le2$) and Kane~\cite{Kan11,Kan11b,Kan12}; the Chebyshev--Markov--Stieltjes bounds are classical~\cite{Akh65,KS66,KN77} and were used for $k$-wise independent bits by Benjamini, Gurel-Gurevich and Peled~\cite{BGP12}; and we use as stated Hilbert's theorem on ternary quartics~\cite{Hil88,PS12}, the half-degree principle of Timofte and Riener~\cite{Tim03,Rie12}, the bound of Peled, Yadin and Yehudayoff~\cite{PYY11} and Shevtsova's Berry--Esseen constant~\cite{She11}; these results are theirs. The author directed the work and is responsible for the content of the paper and for decisions concerning its dissemination.
+
+
+\begin{thebibliography}{99}
+
+\bibitem{Akh65}
+N.~I.~Akhiezer,
+\emph{The Classical Moment Problem and Some Related Questions in Analysis},
+Oliver \& Boyd, Edinburgh, 1965.
+
+\bibitem{BGP12}
+I.~Benjamini, O.~Gurel-Gurevich and R.~Peled,
+\emph{On $K$-wise independent distributions and Boolean functions},
+preprint, 2012 (manuscript from 2007), arXiv:1201.3261.
+
+\bibitem{DGJSV10}
+I.~Diakonikolas, P.~Gopalan, R.~Jaiswal, R.~A.~Servedio and E.~Viola,
+\emph{Bounded independence fools halfspaces},
+SIAM J.\ Comput.\ \textbf{39} (2010), no.~8, 3441--3462. \url{https://doi.org/10.1137/100783030}; conference version in FOCS 2009, 171--180.
+
+\bibitem{DK26}
+I.~Diakonikolas and D.~M.~Kane,
+\emph{Statistical query lower bounds for smoothed agnostic learning},
+preprint, 2026, arXiv:2602.21191.
+
+\bibitem{DKN10}
+I.~Diakonikolas, D.~M.~Kane and J.~Nelson,
+\emph{Bounded independence fools degree-2 threshold functions},
+in: 2010 IEEE 51st Annual Symposium on Foundations of Computer Science (FOCS), 2010, 11--20. \url{https://doi.org/10.1109/FOCS.2010.8}; arXiv:0911.3389.
+
+\bibitem{Hil88}
+D.~Hilbert,
+\emph{\"Uber die Darstellung definiter Formen als Summe von Formenquadraten},
+Math.\ Ann.\ \textbf{32} (1888), 342--350.
+
+\bibitem{Kan11}
+D.~M.~Kane,
+\emph{$k$-independent Gaussians fool polynomial threshold functions},
+in: 2011 IEEE 26th Annual Conference on Computational Complexity (CCC), 2011, 252--261. \url{https://doi.org/10.1109/CCC.2011.13}; arXiv:1012.1614.
+
+\bibitem{Kan11b}
+D.~M.~Kane,
+\emph{A small PRG for polynomial threshold functions of Gaussians},
+in: 2011 IEEE 52nd Annual Symposium on Foundations of Computer Science (FOCS), 2011, 257--266. \url{https://doi.org/10.1109/FOCS.2011.16}.
+
+\bibitem{Kan12}
+D.~M.~Kane,
+\emph{A pseudorandom generator for polynomial threshold functions of Gaussian with subpolynomial seed length},
+in: 2014 IEEE 29th Conference on Computational Complexity (CCC), 2014, 217--228. \url{https://doi.org/10.1109/CCC.2014.30}; arXiv:1210.1280.
+
+\bibitem{Kan17}
+D.~M.~Kane,
+\emph{A structure theorem for poorly anticoncentrated polynomials of Gaussians and applications to the study of polynomial threshold functions},
+Ann.\ Probab.\ \textbf{45} (2017), no.~3, 1612--1679. \url{https://doi.org/10.1214/16-AOP1097}
+
+\bibitem{KS66}
+S.~Karlin and W.~J.~Studden,
+\emph{Tchebycheff Systems: With Applications in Analysis and Statistics},
+Interscience, New York, 1966.
+
+\bibitem{KM22}
+Z.~Kelley and R.~Meka,
+\emph{Random restrictions and PRGs for PTFs in Gaussian space},
+in: 37th Computational Complexity Conference (CCC 2022), LIPIcs \textbf{234}, 2022, 21:1--21:24. \url{https://doi.org/10.4230/LIPIcs.CCC.2022.21}
+
+\bibitem{KM13}
+A.~Klivans and R.~Meka,
+\emph{Moment-matching polynomials},
+preprint, 2013, arXiv:1301.0820.
+
+\bibitem{KN77}
+M.~G.~Krein and A.~A.~Nudelman,
+\emph{The Markov Moment Problem and Extremal Problems},
+Transl.\ Math.\ Monogr.\ \textbf{50}, Amer.\ Math.\ Soc., Providence, 1977.
+
+\bibitem{ODo12}
+R.~O'Donnell (compiler),
+\emph{Open problems in analysis of Boolean functions},
+compiled for the Simons Symposium, February 2012, arXiv:1204.6447.
+
+\bibitem{ODo14}
+R.~O'Donnell,
+\emph{Analysis of Boolean Functions},
+Cambridge University Press, 2014; arXiv:2105.10386.
+
+\bibitem{OSTK21}
+R.~O'Donnell, R.~A.~Servedio and L.-Y.~Tan,
+\emph{Fooling Gaussian PTFs via local hyperconcentration},
+in: Proceedings of the 52nd Annual ACM SIGACT Symposium on Theory of Computing (STOC), 2020, 1170--1183. \url{https://doi.org/10.1145/3357713.3384281}; full version with D.~M.~Kane, arXiv:2103.07809.
+
+\bibitem{PYY11}
+R.~Peled, A.~Yadin and A.~Yehudayoff,
+\emph{The maximal probability that $k$-wise independent bits are all 1},
+Random Structures Algorithms \textbf{38} (2011), 502--525; arXiv:0801.0059.
+
+\bibitem{PS12}
+A.~Pfister and C.~Scheiderer,
+\emph{An elementary proof of Hilbert's theorem on ternary quartics},
+J.\ Algebra \textbf{371} (2012), 1--25. \url{https://doi.org/10.1016/j.jalgebra.2012.07.042}
+
+\bibitem{Rie12}
+C.~Riener,
+\emph{On the degree and half-degree principle for symmetric polynomials},
+J.\ Pure Appl.\ Algebra \textbf{216} (2012), no.~4, 850--856. \url{https://doi.org/10.1016/j.jpaa.2011.08.012}; arXiv:1001.4464.
+
+\bibitem{She11}
+I.~Shevtsova,
+\emph{On the absolute constants in the Berry--Esseen type inequalities for identically distributed summands},
+preprint, 2011, arXiv:1111.6554.
+
+\bibitem{Sze75}
+G.~Szeg\H{o},
+\emph{Orthogonal Polynomials}, 4th ed.,
+Amer.\ Math.\ Soc.\ Colloq.\ Publ.\ \textbf{23}, Providence, 1975.
+
+\bibitem{Tim03}
+V.~Timofte,
+\emph{On the positivity of symmetric polynomial functions. Part I: General results},
+J.\ Math.\ Anal.\ Appl.\ \textbf{284} (2003), 174--190.
+
+\bibitem{YZ25}
+P.~Yao and M.~Zhao,
+\emph{A pseudorandom generator for functions of low-degree polynomial threshold functions},
+preprint, 2025, arXiv:2504.10904.
+
+\bibitem{BrainFramework} Y.~Shmalo, \emph{Brain Framework}, public software repository, 2026,
+\url{https://github.com/yspennstate/brain-framework-public}.
+
+\bibitem{MathBrainRepo} Y.~Shmalo, \emph{Math Brain: public snapshot, code and tests}, 2026,
+\url{https://github.com/yspennstate/math-brain-public}.
+
+\bibitem{MathBrainPaper} Y.~Shmalo, \emph{Math Brain: shared, auditable memory for multi-agent mathematical
+research}, preprint, 2026, \url{https://github.com/yspennstate/math-brain-public/tree/main/papers/math-brain-2026-10-24};
+Zenodo, doi:10.5281/zenodo.24150837.
+
+\end{thebibliography}
+
+\end{document}
